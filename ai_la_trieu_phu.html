@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ai Là Triệu Phú Hóa Học Thực Tiễn - Vượt Chướng Ngại Vật</title>
+  <style>
+    :root {
+      --bg-stage: radial-gradient(circle at 30% 20%, #0c2444 0%, #061224 65%, #030812 100%);
+      --panel-bg: rgba(10, 25, 48, 0.88);
+      --panel-border: rgba(245, 196, 81, 0.32);
+      --gold: #f5c451;
+      --gold-bright: #fde047;
+      --gold-dark: #b45309;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-stage);
+      color: var(--text-main);
+    }
+
+    /* Màn hình đăng nhập & Bảng Vàng Top 3 */
+    .login-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.95);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: #0b1d36;
+      border: 2.5px solid var(--gold);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      animation: popUp 0.3s ease;
+    }
+
+    .login-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    .login-form-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(6, 18, 36, 0.9);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .login-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 10px rgba(245, 196, 81, 0.3);
+    }
+
+    .btn-start-game {
+      width: 100%;
+      background: linear-gradient(135deg, #f5c451, #d97706);
+      color: #061224;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(245, 196, 81, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start-game:hover {
+      transform: translateY(-2px);
+    }
+
+    .leaderboard-preview {
+      margin-top: 16px;
+      background: rgba(6, 18, 36, 0.85);
+      border: 1px solid rgba(245, 196, 81, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .lb-header-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .lb-item-mini {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 6px;
+      background: rgba(15, 38, 70, 0.6);
+      border-radius: 6px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    /* Khung sân khấu gameshow chuẩn 16:9 tối ưu cho iframe Google Sites (~600px) */
+    .show-container {
+      width: 100%;
+      height: 100vh;
+      max-height: 615px;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Thanh tiêu đề & HUD trên cùng */
+    .top-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, rgba(13, 35, 68, 0.95), rgba(18, 48, 88, 0.92), rgba(13, 35, 68, 0.95));
+      border: 1.5px solid var(--panel-border);
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .show-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .emblem-hex {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f5c451, #d97706);
+      color: #061224;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 0 14px rgba(245, 196, 81, 0.5);
+    }
+
+    .show-brand h1 {
+      font-size: 14.5px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.2px;
+    }
+
+    .show-brand span {
+      display: block;
+      font-size: 10.5px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-pill {
+      background: rgba(6, 18, 36, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-pill.gold {
+      border-color: rgba(245, 196, 81, 0.55);
+      color: #fde047;
+    }
+
+    .hud-pill.combo {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .hud-pill.high {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .btn-sound {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 196, 81, 0.45);
+      background: rgba(6, 18, 36, 0.9);
+      color: #fde047;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-sound:hover {
+      transform: scale(1.08);
+    }
+
+    /* Sân khấu chính 3 cột */
+    .stage-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.38fr 0.82fr 0.62fr;
+      gap: 9px;
+      min-height: 0;
+    }
+
+    .quiz-column {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      min-height: 0;
+    }
+
+    .lifelines-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .lifeline-btn {
+      background: linear-gradient(180deg, rgba(20, 52, 96, 0.95) 0%, rgba(10, 28, 56, 0.95) 100%);
+      border: 1.5px solid rgba(245, 196, 81, 0.45);
+      border-radius: 10px;
+      padding: 5px 6px;
+      color: #fef08a;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(245, 196, 81, 0.35);
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: #475569;
+      color: #94a3b8;
+    }
+
+    .lifeline-btn:disabled::after {
+      content: "✕";
+      position: absolute;
+      font-size: 22px;
+      font-weight: 900;
+      color: rgba(239, 68, 68, 0.85);
+    }
+
+    .ll-top {
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ll-sub {
+      font-size: 9.5px;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .question-box {
+      background: linear-gradient(135deg, rgba(15, 40, 78, 0.95), rgba(9, 24, 48, 0.98));
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      position: relative;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12);
+    }
+
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .q-level-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #061224;
+      background: linear-gradient(90deg, #f5c451, #fde047);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .q-topic-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .question-text {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+    }
+
+    .lifeline-hint-drawer {
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #fef9c3;
+      display: none;
+      margin-top: 6px;
+    }
+
+    .lifeline-hint-drawer.active {
+      display: block;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    .option-btn {
+      background: linear-gradient(180deg, rgba(16, 42, 80, 0.92) 0%, rgba(9, 24, 48, 0.96) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      border-radius: 11px;
+      padding: 8px 10px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+      min-height: 44px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(30, 64, 118, 0.95) 0%, rgba(16, 38, 74, 0.98) 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 0 12px rgba(245, 196, 81, 0.25);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.eliminated {
+      opacity: 0.22;
+      pointer-events: none;
+      border-color: #334155;
+    }
+
+    .option-btn.selected-wait {
+      border-color: var(--gold-bright);
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #ffffff;
+    }
+
+    .option-btn.correct-ans {
+      border-color: #6ee7b7;
+      background: linear-gradient(90deg, #047857, #10b981);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+      animation: pulseWin 0.45s ease;
+    }
+
+    .option-btn.wrong-ans {
+      border-color: #fca5a5;
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      color: #ffffff;
+    }
+
+    .opt-letter {
+      color: var(--gold-bright);
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .obstacle-column {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      min-height: 0;
+    }
+
+    .obs-header {
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .obs-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .obs-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .mystery-frame {
+      flex: 1;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 196, 81, 0.5);
+      background: #061224;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 150px;
+    }
+
+    .mystery-svg-bg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tiles-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 2px;
+      background: rgba(6, 18, 36, 0.45);
+    }
+
+    .puzzle-tile {
+      background: linear-gradient(135deg, #13315c 0%, #0b2545 100%);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: rgba(245, 196, 81, 0.85);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .puzzle-tile.revealed {
+      opacity: 0;
+      transform: scale(0.4) rotate(12deg);
+      pointer-events: none;
+    }
+
+    .obs-footer {
+      margin-top: 6px;
+      background: rgba(6, 18, 36, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    .ladder-column {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      min-height: 0;
+    }
+
+    .ladder-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    .ladder-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: space-between;
+      gap: 2px;
+      min-height: 0;
+    }
+
+    .ladder-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(6, 18, 36, 0.45);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .ladder-step.milestone {
+      color: var(--gold-bright);
+      border-color: rgba(245, 196, 81, 0.35);
+      background: rgba(245, 196, 81, 0.08);
+    }
+
+    .ladder-step.passed {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .ladder-step.current {
+      background: linear-gradient(90deg, #d97706, #f5c451);
+      color: #061224;
+      font-weight: 900;
+      box-shadow: 0 0 10px rgba(245, 196, 81, 0.55);
+      transform: scale(1.02);
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .decode-card {
+      background: #0b1d36;
+      border: 2.5px solid var(--emerald);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 18px 22px;
+      text-align: center;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.75);
+      animation: popUp 0.26s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .decode-card.wrong-card {
+      border-color: var(--danger);
+      background: #231118;
+    }
+
+    .decode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .decode-card.wrong-card .decode-badge {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .decode-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .chem-formula-bar {
+      background: rgba(6, 18, 36, 0.9);
+      border: 1px solid rgba(245, 196, 81, 0.4);
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+
+    .decode-body {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.54;
+      color: #e2e8f0;
+      background: rgba(15, 38, 70, 0.65);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border-left: 4px solid var(--cyan);
+      margin-bottom: 14px;
+    }
+
+    .decode-body strong {
+      color: #7dd3fc;
+    }
+
+    .btn-gold-action {
+      background: linear-gradient(135deg, #f5c451, #d97706);
+      color: #061224;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(245, 196, 81, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-gold-action:hover {
+      transform: translateY(-2px);
+    }
+
+    .summary-card {
+      background: #0b1d36;
+      border: 2.5px solid var(--gold);
+      border-radius: 18px;
+      max-width: 740px;
+      width: 100%;
+      max-height: 92vh;
+      padding: 16px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      animation: popUp 0.3s ease;
+    }
+
+    .final-rank-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin: 2px 0;
+    }
+
+    .final-stats-row {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .knowledge-recap {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      text-align: left;
+      background: rgba(6, 18, 36, 0.78);
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid rgba(245, 196, 81, 0.25);
+      margin-bottom: 12px;
+    }
+
+    .recap-card-item {
+      background: rgba(15, 38, 70, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .recap-card-item b {
+      color: var(--gold-bright);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    @keyframes pulseWin {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 780px) {
+      .show-container { padding: 6px; gap: 6px; max-height: 100vh; }
+      .show-brand span { display: none; }
+      .stage-layout { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+      .obstacle-column, .ladder-column { display: none; }
+      .question-text { font-size: 13px; }
+      .option-btn { padding: 6px 8px; font-size: 12px; min-height: 38px; }
+      .knowledge-recap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="show-container">
+    <!-- Màn hình Đăng Nhập & Bảng Vàng Top 3 -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-card">
+        <div style="font-size: 38px; margin-bottom: 6px;">⚛️</div>
+        <h2 class="login-title">Ai Là Triệu Phú Hóa Học Thực Tiễn</h2>
+        <p class="login-sub">Nhập thông tin của em để bước vào ghế nóng gameshow!</p>
+
+        <div class="login-form-group">
+          <label for="studentNameInput">Họ và tên học sinh:</label>
+          <input type="text" id="studentNameInput" class="login-input" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" />
+        </div>
+
+        <div class="login-form-group">
+          <label for="studentClassInput">Lớp:</label>
+          <input type="text" id="studentClassInput" class="login-input" placeholder="Ví dụ: 10/3" autocomplete="off" />
+        </div>
+
+        <button class="btn-start-game" id="startBtn">🚀 Bắt Đầu Chinh Phục</button>
+
+        <div class="leaderboard-preview" id="leaderboardPreview">
+          <div class="lb-header-title">🏆 Bảng Vàng Top 3 (Thời gian thực)</div>
+          <div id="top3ListMini">
+            <div class="lb-item-mini"><span>Đang tải dữ liệu từ Google Sheets...</span><span>-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh HUD Gameshow phía trên -->
+    <header class="top-banner">
+      <div class="show-brand">
+        <div class="emblem-hex" aria-hidden="true">⚛️</div>
+        <div>
+          <h1>Ai Là Triệu Phú Hóa Học Thực Tiễn</h1>
+          <span>Chinh phục 10 đỉnh cao &amp; Lật mở Bức Tranh Bí Ẩn</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill gold">💎 Điểm: <span id="scoreVal">0</span></div>
+        <div class="hud-pill combo" id="comboPill" style="display:none;">🔥 Chuỗi: <span id="comboVal">0</span></div>
+        <div class="hud-pill high">🏆 Kỷ lục: <span id="highScoreVal">0</span></div>
+        <button class="btn-sound" id="soundBtn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Sân khấu chính 3 cột -->
+    <main class="stage-layout">
+      <!-- Cột 1: Trợ giúp, Câu hỏi & 4 Phương án -->
+      <section class="quiz-column">
+        <div>
+          <div class="lifelines-bar">
+            <button class="lifeline-btn" id="llMicroscope" title="Loại bỏ ngẫu nhiên 2 phương án sai">
+              <span class="ll-top">🔬 Kính Hiển Vi</span>
+              <span class="ll-sub">Loại 2 đáp án sai (50:50)</span>
+            </button>
+            <button class="lifeline-btn" id="llPeriodic" title="Gợi ý nguyên tố hoặc nhóm chất liên quan">
+              <span class="ll-top">🧪 Bảng Tuần Hoàn</span>
+              <span class="ll-sub">Gợi ý nguyên tố / nhóm chất</span>
+            </button>
+            <button class="lifeline-btn" id="llExpert" title="Phân tích khoanh vùng từ Chuyên gia phòng Lab">
+              <span class="ll-top">👨‍🔬 Chuyên Gia Lab</span>
+              <span class="ll-sub">Phân tích khoanh vùng</span>
+            </button>
+          </div>
+
+          <div class="question-box">
+            <div class="q-meta-row">
+              <span class="q-level-tag" id="qLevelBadge">CÂU 01 • KHỞI ĐỘNG</span>
+              <span class="q-topic-tag" id="qTopicTag">🍳 Hóa học nhà bếp</span>
+            </div>
+            <p class="question-text" id="questionText">Đang tải câu hỏi...</p>
+            <div class="lifeline-hint-drawer" id="hintDrawer"></div>
+          </div>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+      </section>
+
+      <!-- Cột 2: Vượt Chướng Ngại Vật -->
+      <section class="obstacle-column">
+        <div class="obs-header">
+          <div class="obs-title">🧩 Vượt Chướng Ngại Vật</div>
+          <div class="obs-sub">Mở mảnh ghép sau mỗi câu đúng</div>
+        </div>
+
+        <div class="mystery-frame">
+          <svg class="mystery-svg-bg" viewBox="0 0 240 280" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="60%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+              <linearGradient id="flaskLiquid" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="280" fill="url(#skyGrad)"/>
+            <circle cx="185" cy="48" r="24" fill="#fde047" opacity="0.9"/>
+            <polygon points="0,190 65,115 135,190" fill="#0f766e"/>
+            <polygon points="85,190 165,98 240,190" fill="#115e59"/>
+            <rect x="0" y="185" width="240" height="95" fill="#065f46"/>
+            <path d="M102 72 L138 72 L138 96 L172 182 C175 190 169 198 160 198 L80 198 C71 198 65 190 68 182 L102 96 Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="3.5"/>
+            <path d="M84 148 L156 148 L169 182 C171 188 166 194 160 194 L80 194 C74 194 69 188 71 182 Z" fill="url(#flaskLiquid)"/>
+            <circle cx="112" cy="172" r="5" fill="#a7f3d0"/>
+            <circle cx="132" cy="162" r="4" fill="#a7f3d0"/>
+            <circle cx="120" cy="130" r="4.5" fill="#ffffff" opacity="0.85"/>
+            <ellipse cx="120" cy="45" rx="34" ry="11" fill="none" stroke="#fde047" stroke-width="2" transform="rotate(-22 120 45)"/>
+            <ellipse cx="120" cy="45" rx="34" ry="11" fill="none" stroke="#fde047" stroke-width="2" transform="rotate(22 120 45)"/>
+            <circle cx="120" cy="45" r="5" fill="#fde047"/>
+            <text x="120" y="228" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="900">HÓA HỌC XANH</text>
+            <text x="120" y="246" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">Chìa khóa hiểu thế giới</text>
+          </svg>
+          <div class="tiles-overlay" id="tilesOverlay"></div>
+        </div>
+        <div class="obs-footer" id="obsStatusText">Đã mở: 0 / 10 mảnh ghép</div>
+      </section>
+
+      <!-- Cột 3: Tháp 10 Cột Mốc Giải Thưởng -->
+      <aside class="ladder-column">
+        <div class="ladder-title">🏅 Cột Mốc</div>
+        <div class="ladder-list" id="ladderList"></div>
+      </aside>
+    </main>
+
+    <!-- Modal Giải Mã Hóa Học -->
+    <div class="modal-backdrop" id="decodeModal">
+      <div class="decode-card" id="decodeCard">
+        <div class="decode-badge" id="decodeBadge">✅ CHÍNH XÁC! +100 ĐIỂM</div>
+        <h3 class="decode-heading" id="decodeHeading">Giải Mã Hiện Tượng Thực Tiễn</h3>
+        <div class="chem-formula-bar" id="chemFormulaBar">Công thức hóa học liên quan</div>
+        <div class="decode-body" id="decodeBody">Nội dung giải thích...</div>
+        <button class="btn-gold-action" id="nextQuestionBtn">Tiếp tục câu kế tiếp ➔</button>
+      </div>
+    </div>
+
+    <!-- Modal Tổng Kết Cuối Gameshow -->
+    <div class="modal-backdrop" id="summaryModal">
+      <div class="summary-card">
+        <div style="font-size: 38px; line-height: 1;" id="summaryTrophy">🏆</div>
+        <div class="final-rank-name" id="finalRankName">Danh hiệu: Nhà Hóa Học Đại Tài</div>
+        <div class="final-stats-row">
+          Tổng điểm đạt được: <strong style="color:#fde047; font-size:15px;" id="finalScoreText">0</strong> |
+          Điểm bảo toàn (mốc an toàn): <strong style="color:#6ee7b7;" id="safeScoreText">0</strong>
+        </div>
+        <div class="knowledge-recap" id="knowledgeRecap"></div>
+        <div>
+          <button class="btn-gold-action" id="restartGameBtn">🔄 Chơi lại từ Câu 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 👉 ĐÃ TỰ ĐỘNG GẮN URL GOOGLE APPS SCRIPT CỦA CÔ:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfMUcAdlle4OsOLbsI-poJL5UohZugcKojmVcqt91ENRl_7Y-37ns0vmmrk4seRcuF/exec";
+
+    let studentName = "";
+    let studentClass = "";
+
+    const loginOverlay = document.getElementById('loginOverlay');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const studentClassInput = document.getElementById('studentClassInput');
+    const startBtn = document.getElementById('startBtn');
+    const top3ListMini = document.getElementById('top3ListMini');
+
+    startBtn.addEventListener('click', () => {
+      studentName = studentNameInput.value.trim();
+      studentClass = studentClassInput.value.trim();
+      if (!studentName) {
+        alert('Em vui lòng nhập Họ và tên để bắt đầu!');
+        studentNameInput.focus();
+        return;
+      }
+      loginOverlay.style.display = 'none';
+      initGameShow();
+    });
+
+    class ShowAudio {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playSelect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(440, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, this.ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.1);
+      }
+      playCorrect() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const t = this.ctx.currentTime + i * 0.065;
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.17, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      }
+      playWrong() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(195, this.ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(115, this.ctx.currentTime + 0.42);
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.44);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.44);
+      }
+    }
+
+    const audio = new ShowAudio();
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      soundBtn.textContent = audio.muted ? '🔇' : '🔊';
+    });
+
+    const QUESTIONS = [
+      {
+        level: 1, points: 100, tier: 'Khởi động', topic: '💊 Y dược đời sống',
+        question: 'Khi thả viên sủi Vitamin C vào cốc nước, hiện tượng sủi bọt khí mạnh mẽ xảy ra do phản ứng hóa học giải phóng khí nào?',
+        options: ['Khí Oxi (O₂)', 'Khí Cacbon đioxit (CO₂)', 'Khí Hiđro (H₂)', 'Khí Nitơ (N₂)'],
+        correctIndex: 1,
+        formula: '3NaHCO₃ + C₆H₈O₇ → C₆H₅O₇Na₃ + 3CO₂↑ + 3H₂O',
+        explanation: 'Viên sủi chứa <strong>NaHCO₃</strong> và axit citric phản ứng với nhau trong nước giải phóng hàng triệu bọt khí <strong>CO₂</strong> giúp viên thuốc tan nhanh.',
+        recap: 'Viên sủi Vitamin C: NaHCO₃ phản ứng với axit citric sinh khí CO₂.'
+      },
+      {
+        level: 2, points: 200, tier: 'Khởi động', topic: '🐟 Hóa học nhà bếp',
+        question: 'Mùi tanh đặc trưng của cá chủ yếu do các amin dễ bay hơi gây ra. Nguyên liệu nhà bếp nào khử mùi tanh cá hiệu quả nhất?',
+        options: ['Nước đường đậm đặc', 'Giấm ăn hoặc nước cốt chanh', 'Dầu thực vật nguyên chất', 'Nước muối loãng ấm'],
+        correctIndex: 1,
+        formula: '(CH₃)₃N + CH₃COOH → (CH₃)₃NH⁺CH₃COO⁻',
+        explanation: 'Mùi tanh do amin có tính bazơ yếu. Dùng <strong>giấm ăn</strong> hoặc <strong>chanh</strong> có tính axit để trung hòa tạo muối không bay hơi.',
+        recap: 'Khử mùi tanh cá: Dùng giấm ăn hoặc chanh trung hòa amin.'
+      },
+      {
+        level: 3, points: 300, tier: 'Khởi động', topic: '🥬 Nghệ thuật ẩm thực',
+        question: 'Mẹo luộc rau muống giữ được màu xanh mướt và giòn ngon là đun sôi bùng nước, thả rau vào và thêm một chút nguyên liệu nào?',
+        options: ['Một thìa giấm ăn', 'Một chút muối ăn (NaCl)', 'Vài giọt nước cốt chanh', 'Một thìa đường phèn'],
+        correctIndex: 1,
+        formula: 'Ổn định áp suất thẩm thấu và nâng nhẹ nhiệt độ sôi',
+        explanation: 'Thêm một ít <strong>muối ăn (NaCl)</strong> làm tăng nhiệt độ sôi của nước và giữ ion diệp lục bền vững hơn.',
+        recap: 'Luộc rau xanh giòn: Thêm chút muối ăn NaCl vào nước sôi.'
+      },
+      {
+        level: 4, points: 500, tier: 'Bứt phá • Mốc an toàn 1', topic: '🫖 Hóa học gia dụng',
+        question: 'Ấm đun nước lâu ngày thường đóng lớp cặn trắng ở đáy (đá cặn). Chất nào sau đây tẩy cặn vôi trong ấm hiệu quả và an toàn nhất?',
+        options: ['Nước xà phòng loãng', 'Giấm ăn hoặc nước cốt chanh', 'Dầu ăn', 'Nước muối lạnh'],
+        correctIndex: 1,
+        formula: 'CaCO₃ + 2CH₃COOH → (CH₃COO)₂Ca + CO₂↑ + H₂O',
+        explanation: 'Cặn vôi chủ yếu là <strong>CaCO₃</strong> và <strong>MgCO₃</strong>. Dùng axit axetic trong giấm ăn để hòa tan cặn thành muối tan.',
+        recap: 'Tẩy cặn vôi ấm nước: Dùng giấm ăn hòa tan CaCO₃.'
+      },
+      {
+        level: 5, points: 800, tier: 'Bứt phá', topic: '🍜 Thực phẩm & Phụ gia',
+        question: 'Thành phần chính tạo nên vị ngọt thịt (umami) trong bột ngọt (mì chính) là chất nào sau đây?',
+        options: ['Mononatri glutamat', 'Natri clorua', 'Glucozơ', 'Natri hiđrocacbonat'],
+        correctIndex: 0,
+        formula: 'HOOC-CH(NH₂)-CH₂-CH₂-COONa (Mononatri glutamat)',
+        explanation: 'Bột ngọt là muối monosodium của axit glutamic, gọi là <strong>mononatri glutamat</strong> tạo vị ngọt umami đặc trưng.',
+        recap: 'Bột ngọt: Thành phần chính là mononatri glutamat.'
+      },
+      {
+        level: 6, points: 1200, tier: 'Bứt phá', topic: '🧼 Tẩy rửa & Sát trùng',
+        question: 'Nước Javel được dùng phổ biến để tẩy trắng và khử trùng có hoạt chất chính là muối nào?',
+        options: ['Natri clorua (NaCl)', 'Natri hipoclorit (NaClO)', 'Natri hidroxit (NaOH)', 'Natri cacbonat (Na₂CO₃)'],
+        correctIndex: 1,
+        formula: 'Cl₂ + 2NaOH → NaCl + NaClO + H₂O',
+        explanation: 'Nước Javel là hỗn hợp NaCl và <strong>NaClO (natri hipoclorit)</strong> có tính oxi hóa mạnh giúp tẩy màu và diệt khuẩn.',
+        recap: 'Nước Javel chứa NaClO có tính oxi hóa mạnh sát trùng, tẩy trắng.'
+      },
+      {
+        level: 7, points: 2000, tier: 'Chinh phục • Mốc an toàn 2', topic: '🧯 Phòng cháy chữa cháy',
+        question: 'Vì sao bình chữa cháy khí CO₂ (được nén lỏng ở bình xách tay) không dùng để dập tắt đám cháy do kim loại kiềm cháy (như Na, K)?',
+        options: ['Vì CO₂ không làm lạnh được', 'Vì kim loại kiềm vẫn cháy được trong khí CO₂ sinh ra oxit và muội than', 'Vì CO₂ làm đám cháy lan rộng hơn do nổ', 'Vì áp suất bình quá nhỏ'],
+        correctIndex: 1,
+        formula: '4Na + 3CO₂ (nhiệt độ cao) → 2Na₂O + C (muội than)',
+        explanation: 'Kim loại kiềm mạnh như Na, K khi cháy ở nhiệt độ cao vẫn tiếp tục phản ứng mãnh liệt với <strong>CO₂</strong> tạo thành oxit và muội than.',
+        recap: 'Chữa cháy kim loại kiềm: Không dùng bình CO₂ vì Na/K vẫn cháy trong CO₂.'
+      },
+      {
+        level: 8, points: 3500, tier: 'Đỉnh cao', topic: '🏥 Y dược & Sức khỏe',
+        question: 'Cồn y tế dùng để sát trùng vết thương hay sát khuẩn tay hiệu quả nhất thường có nồng độ bao nhiêu?',
+        options: ['Cồn tuyệt đối 100°', 'Cồn 90°', 'Cồn 70°', 'Cồn 45°'],
+        correctIndex: 2,
+        formula: 'C₂H₅OH 70% dung dịch nước',
+        explanation: 'Cồn <strong>70°</strong> có tỷ lệ nước tối ưu giúp cồn thấm từ từ qua màng tế bào vi khuẩn để đông tụ protein và tiêu diệt chúng hiệu quả hơn cồn 90° hay 100°.',
+        recap: 'Cồn sát trùng tối ưu: Cồn 70° có thời gian ngấm và diệt khuẩn tốt nhất.'
+      },
+      {
+        level: 9, points: 6000, tier: 'Đỉnh cao', topic: '🌱 Môi trường & Sinh thái',
+        question: 'Quá trình quang hợp của cây xanh đóng vai trò cốt lõi trong việc duy trì sự sống trên Trái Đất bằng cách hấp thụ chất nào và thải ra khí nào?',
+        options: ['Hấp thụ O₂, thải ra CO₂', 'Hấp thụ CO₂ và H₂O, tạo ra Glucozơ và O₂', 'Hấp thụ N₂, thải ra O₂', 'Hấp thụ CO₂, thải ra N₂'],
+        correctIndex: 1,
+        formula: '6CO₂ + 6H₂O + Ánh sáng → C₆H₁₂O₆ + 6O₂↑',
+        explanation: 'Cây xanh sử dụng năng lượng ánh sáng mặt trời để tổng hợp <strong>glucozơ</strong> từ <strong>CO₂ và H₂O</strong>, đồng thời giải phóng khí <strong>O₂</strong>.',
+        recap: 'Quang hợp: Cây xanh hấp thụ CO₂ & H₂O, tạo Glucozơ và giải phóng O₂.'
+      },
+      {
+        level: 10, points: 10000, tier: 'Triệu Phú', topic: '🌍 Hiện tượng toàn cầu',
+        question: 'Mưa axit chủ yếu do sự hiện diện của khí thải nào trong khí quyển chuyển hóa thành các axit mạnh làm tổn hại rừng và công trình?',
+        options: ['CH₄ và NH₃', 'SO₂ và NO₂', 'CO và O₃', 'H₂S và Cl₂'],
+        correctIndex: 1,
+        formula: '2SO₂ + O₂ + 2H₂O → 2H₂SO₄ (và HNO₃)',
+        explanation: 'Khí thải công nghiệp chứa <strong>SO₂ và NO₂</strong> khi lên cao gặp hơi nước mưa sẽ tạo thành axit sunfuric (H₂SO₄) và axit nitric (HNO₃) gây ra mưa axit.',
+        recap: 'Mưa axit: Khí SO₂ và NO₂ chuyển hóa thành H₂SO₄ và HNO₃.'
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let revealedTilesCount = 0;
+    let lifeline5050Used = false;
+    let lifelinePeriodicUsed = false;
+    let lifelineExpertUsed = false;
+
+    const scoreVal = document.getElementById('scoreVal');
+    const highScoreVal = document.getElementById('highScoreVal');
+    const questionText = document.getElementById('questionText');
+    const optionsGrid = document.getElementById('optionsGrid');
+    const qLevelBadge = document.getElementById('qLevelBadge');
+    const qTopicTag = document.getElementById('qTopicTag');
+    const hintDrawer = document.getElementById('hintDrawer');
+    const tilesOverlay = document.getElementById('tilesOverlay');
+    const obsStatusText = document.getElementById('obsStatusText');
+    const ladderList = document.getElementById('ladderList');
+
+    const decodeModal = document.getElementById('decodeModal');
+    const decodeBadge = document.getElementById('decodeBadge');
+    const decodeHeading = document.getElementById('decodeHeading');
+    const chemFormulaBar = document.getElementById('chemFormulaBar');
+    const decodeBody = document.getElementById('decodeBody');
+    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+
+    const summaryModal = document.getElementById('summaryModal');
+    const finalScoreText = document.getElementById('finalScoreText');
+    const safeScoreText = document.getElementById('safeScoreText');
+    const knowledgeRecap = document.getElementById('knowledgeRecap');
+    const restartGameBtn = document.getElementById('restartGameBtn');
+
+    const llMicroscope = document.getElementById('llMicroscope');
+    const llPeriodic = document.getElementById('llPeriodic');
+    const llExpert = document.getElementById('llExpert');
+
+    function initGameShow() {
+      currentQ = 0;
+      score = 0;
+      revealedTilesCount = 0;
+      lifeline5050Used = false;
+      lifelinePeriodicUsed = false;
+      lifelineExpertUsed = false;
+      llMicroscope.disabled = false;
+      llPeriodic.disabled = false;
+      llExpert.disabled = false;
+
+      buildLadder();
+      buildPuzzleTiles();
+      loadQuestion();
+    }
+
+    function buildLadder() {
+      ladderList.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const step = document.createElement('div');
+        step.className = 'ladder-step';
+        if (idx === 3 || idx === 6) step.classList.add('milestone');
+        step.id = `ladderStep_${idx}`;
+        step.innerHTML = `<span>Câu ${idx + 1}</span><span>${q.points.toLocaleString()} đ</span>`;
+        ladderList.appendChild(step);
+      });
+      updateLadderHighlight();
+    }
+
+    function updateLadderHighlight() {
+      QUESTIONS.forEach((_, idx) => {
+        const step = document.getElementById(`ladderStep_${idx}`);
+        step.className = 'ladder-step';
+        if (idx === 3 || idx === 6) step.classList.add('milestone');
+        if (idx < currentQ) step.classList.add('passed');
+        if (idx === currentQ) step.classList.add('current');
+      });
+    }
+
+    function buildPuzzleTiles() {
+      tilesOverlay.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'puzzle-tile';
+        tile.id = `tile_${i}`;
+        tile.textContent = i + 1;
+        tilesOverlay.appendChild(tile);
+      }
+    }
+
+    function loadQuestion() {
+      hintDrawer.classList.remove('active');
+      const q = QUESTIONS[currentQ];
+      qLevelBadge.textContent = `CÂU ${currentQ + 1} • ${q.tier}`;
+      qTopicTag.textContent = q.topic;
+      questionText.textContent = q.question;
+
+      optionsGrid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}.</span> <span>${opt}</span>`;
+        btn.addEventListener('click', () => selectOption(idx));
+        optionsGrid.appendChild(btn);
+      });
+
+      updateLadderHighlight();
+    }
+
+    function selectOption(selectedIdx) {
+      audio.playSelect();
+      const q = QUESTIONS[currentQ];
+      const buttons = optionsGrid.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+      buttons[selectedIdx].classList.add('selected-wait');
+
+      setTimeout(() => {
+        if (selectedIdx === q.correctIndex) {
+          audio.playCorrect();
+          buttons[selectedIdx].classList.remove('selected-wait');
+          buttons[selectedIdx].classList.add('correct-ans');
+          score = q.points;
+          scoreVal.textContent = score.toLocaleString();
+          revealNextTile();
+          showDecodeModal(true, q);
+        } else {
+          audio.playWrong();
+          buttons[selectedIdx].classList.remove('selected-wait');
+          buttons[selectedIdx].classList.add('wrong-ans');
+          buttons[q.correctIndex].classList.add('correct-ans');
+          showDecodeModal(false, q);
+        }
+      }, 600);
+    }
+
+    function revealNextTile() {
+      if (revealedTilesCount < 10) {
+        const tile = document.getElementById(`tile_${revealedTilesCount}`);
+        if (tile) tile.classList.add('revealed');
+        revealedTilesCount++;
+        obsStatusText.textContent = `Đã mở: ${revealedTilesCount} / 10 mảnh ghép`;
+      }
+    }
+
+    function showDecodeModal(isCorrect, q) {
+      decodeModal.classList.add('active');
+      const decodeCard = document.getElementById('decodeCard');
+      if (isCorrect) {
+        decodeCard.className = 'decode-card';
+        decodeBadge.textContent = `✅ CHÍNH XÁC! +${q.points.toLocaleString()} ĐIỂM`;
+        decodeHeading.textContent = "Giải Mã Hiện Tượng Thực Tiễn";
+      } else {
+        decodeCard.className = 'decode-card wrong-card';
+        decodeBadge.textContent = "❌ CHƯA CHÍNH XÁC!";
+        decodeHeading.textContent = "Kiến Thức Cần Ghi Nhớ";
+      }
+      chemFormulaBar.innerHTML = q.formula;
+      decodeBody.innerHTML = q.explanation;
+    }
+
+    nextQuestionBtn.addEventListener('click', () => {
+      decodeModal.classList.remove('active');
+      const q = QUESTIONS[currentQ];
+      const isLastCorrect = (optionsGrid.querySelector('.correct-ans') && currentQ === QUESTIONS.length - 1);
+      
+      if (optionsGrid.querySelector('.wrong-ans') || isLastCorrect) {
+        showSummaryModal();
+      } else {
+        currentQ++;
+        loadQuestion();
+      }
+    });
+
+    function getSafeScore() {
+      if (currentQ >= 6) return QUESTIONS[6].points;
+      if (currentQ >= 3) return QUESTIONS[3].points;
+      return 0;
+    }
+
+    function showSummaryModal() {
+      summaryModal.classList.add('active');
+      audio.playCorrect();
+      finalScoreText.textContent = score.toLocaleString();
+      const safe = getSafeScore();
+      safeScoreText.textContent = `${safe.toLocaleString()} đ`;
+
+      let rank = "Nhà Hóa Học Triển Vọng";
+      if (score >= 10000) rank = "🏆 Nhà Hóa Học Triệu Phú Xuất Sắc";
+      else if (score >= 2000) rank = "🌟 Chuyên Gia Hóa Học Thực Tiễn";
+      else if (score >= 500) rank = "🧪 Kỹ Sư Phòng Lab Triển Vọng";
+      document.getElementById('finalRankName').textContent = `Danh hiệu: ${rank}`;
+
+      knowledgeRecap.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const item = document.createElement('div');
+        item.className = 'recap-card-item';
+        item.innerHTML = `<b>Câu ${idx + 1} (${q.topic})</b>${q.recap}`;
+        knowledgeRecap.appendChild(item);
+      });
+
+      // Gửi điểm lên Google Sheets tự động
+      pushScoreToGoogleSheets();
+    }
+
+    restartGameBtn.addEventListener('click', () => {
+      summaryModal.classList.remove('active');
+      initGameShow();
+    });
+
+    // Quyền trợ giúp: Kính Hiển Vi (50:50)
+    llMicroscope.addEventListener('click', () => {
+      if (lifeline5050Used) return;
+      lifeline5050Used = true;
+      llMicroscope.disabled = true;
+      audio.playLifeline();
+
+      const q = QUESTIONS[currentQ];
+      const buttons = optionsGrid.querySelectorAll('.option-btn');
+      let eliminated = 0;
+      buttons.forEach((btn, idx) => {
+        if (idx !== q.correctIndex && eliminated < 2) {
+          btn.classList.add('eliminated');
+          eliminated++;
+        }
+      });
+    });
+
+    // Quyền trợ giúp: Bảng Tuần Hoàn
+    llPeriodic.addEventListener('click', () => {
+      if (lifelinePeriodicUsed) return;
+      lifelinePeriodicUsed = true;
+      llPeriodic.disabled = true;
+      audio.playLifeline();
+
+      const q = QUESTIONS[currentQ];
+      hintDrawer.innerHTML = `🧪 <strong>Gợi ý Bảng Tuần Hoàn:</strong> ${q.explanation.substring(0, 110)}...`;
+      hintDrawer.classList.add('active');
+    });
+
+    // Quyền trợ giúp: Chuyên Gia Lab
+    llExpert.addEventListener('click', () => {
+      if (lifelineExpertUsed) return;
+      lifelineExpertUsed = true;
+      llExpert.disabled = true;
+      audio.playLifeline();
+
+      const q = QUESTIONS[currentQ];
+      const letters = ['A', 'B', 'C', 'D'];
+      hintDrawer.innerHTML = `👨‍🔬 <strong>Nhận định Chuyên gia:</strong> Tôi khuyên em nên xem xét kỹ phương án <strong>${letters[q.correctIndex]}</strong> dựa trên bản chất phản ứng hóa học.`;
+      hintDrawer.classList.add('active');
+    });
+
+    // TÍCH HỢP GOOGLE SHEETS API (Gửi điểm & Lấy Top 3)
+    function pushScoreToGoogleSheets() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+
+      const payload = {
+        name: studentName,
+        classRoom: studentClass,
+        score: score,
+        game: "Ai Là Triệu Phú Hóa Học Thực Tiễn"
+      };
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        console.log("Đã đẩy điểm lên Google Sheets thành công!");
+        fetchLeaderboardTop3();
+      })
+      .catch(err => console.error("Lỗi đẩy điểm Google Sheets:", err));
+    }
+
+    function fetchLeaderboardTop3() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+
+      fetch(APPS_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          if (data && Array.isArray(data)) {
+            top3ListMini.innerHTML = '';
+            data.slice(0, 3).forEach((item, idx) => {
+              const div = document.createElement('div');
+              div.className = 'lb-item-mini';
+              div.innerHTML = `<span>${idx + 1}. ${item.name} (${item.classRoom || 'HS'})</span><span style="color:#fde68a; font-weight:800;">${item.score} đ</span>`;
+              top3ListMini.appendChild(div);
+            });
+          }
+        })
+        .catch(err => {
+          top3ListMini.innerHTML = `<div class="lb-item-mini"><span>Không thể tải bảng vàng.</span><span>-</span></div>`;
+          console.error("Lỗi tải bảng vàng:", err);
+        });
+    }
+
+    // Tải bảng vàng Top 3 ngay khi mở trang
+    fetchLeaderboardTop3();
+  </script>
+</body>
+</html>

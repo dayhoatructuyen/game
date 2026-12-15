@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Phòng Thí Nghiệm Pha Chế Ảo - Đừng Để Nổ!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-lab: radial-gradient(circle at 20% 20%, #0f172a 0%, #1e293b 55%, #0b1120 100%);
+      --panel-bg: rgba(30, 41, 59, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.25);
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.35);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg-lab);
+      color: var(--text-main);
+    }
+
+    /* Màn hình đăng nhập & Bảng Vàng Top 3 */
+    .login-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: #1e293b;
+      border: 2.5px solid var(--cyan);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      animation: popScale 0.3s ease;
+    }
+
+    .login-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #67e8f9;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    .login-form-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .login-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+    }
+
+    .btn-start-game {
+      width: 100%;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start-game:hover {
+      transform: translateY(-2px);
+    }
+
+    .leaderboard-preview {
+      margin-top: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .lb-header-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .lb-item-mini {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 6px;
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 6px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    /* Khung ứng dụng vừa khít Google Sites */
+    .lab-wrapper {
+      width: 100%;
+      height: 100vh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* Thanh HUD phía trên */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .lab-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lab-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    .lab-title h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .lab-title p {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .metric-badge {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metric-badge.lives {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .metric-badge.score {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .metric-badge.combo {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--panel-border);
+      background: rgba(15, 23, 42, 0.8);
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      transform: scale(1.06);
+    }
+
+    /* Khu vực chơi chính: 2 cột */
+    .workbench {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 1.15fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .chamber-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .safety-meter-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .svg-stage {
+      flex: 1;
+      margin: 8px 0;
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.28) 0%, rgba(15, 23, 42, 0.85) 85%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 150px;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: 100%;
+      max-height: 215px;
+    }
+
+    .sequence-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .seq-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .seq-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .seq-slot {
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1.5px dashed rgba(148, 163, 184, 0.45);
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.6);
+      min-width: 96px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .seq-slot.filled {
+      border-style: solid;
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.18);
+      color: #e0f2fe;
+    }
+
+    .seq-slot.danger-slot {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.25);
+      color: #fecaca;
+    }
+
+    .seq-slot.safe-slot {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.25);
+      color: #a7f3d0;
+    }
+
+    .control-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      min-height: 0;
+    }
+
+    .mission-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .mission-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.16);
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .mission-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+
+    .mission-desc {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border-left: 3px solid var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .actions-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .action-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      border-radius: 11px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(30, 58, 138, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px rgba(6, 182, 212, 0.2);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-btn.chosen {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.22);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.3);
+    }
+
+    .action-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .action-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .action-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.25;
+    }
+
+    .action-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+
+    .control-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .hint-line {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    .reset-step-btn {
+      background: rgba(51, 65, 85, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .reset-step-btn:hover {
+      background: rgba(71, 85, 105, 0.9);
+    }
+
+    .shake-intense {
+      animation: labShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .danger-flash {
+      animation: redFlash 0.65s ease;
+    }
+
+    @keyframes labShake {
+      10%, 90% { transform: translate3d(-4px, 2px, 0) rotate(-0.5deg); }
+      20%, 80% { transform: translate3d(6px, -3px, 0) rotate(0.6deg); }
+      30%, 50%, 70% { transform: translate3d(-8px, 3px, 0) rotate(-0.8deg); }
+      40%, 60% { transform: translate3d(8px, -2px, 0) rotate(0.7deg); }
+    }
+
+    @keyframes redFlash {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); }
+      35% { box-shadow: inset 0 0 65px 18px rgba(239, 68, 68, 0.75); }
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.9; }
+      100% { transform: translateY(-55px) scale(1.25); opacity: 0; }
+    }
+
+    @keyframes toxicCloud {
+      0% { transform: translateY(10px) scale(0.7); opacity: 0.2; }
+      50% { opacity: 0.95; }
+      100% { transform: translateY(-35px) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes fireFlicker {
+      0%, 100% { transform: scaleY(1) skewX(0deg); }
+      50% { transform: scaleY(1.08) skewX(-3deg); }
+    }
+
+    .anim-bubble { animation: bubbleRise 1.3s infinite ease-out; }
+    .anim-toxic { animation: toxicCloud 1.5s infinite ease-out; }
+    .anim-fire { transform-origin: bottom center; animation: fireFlicker 0.45s infinite alternate; }
+
+    .overlay-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .overlay-modal.active {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .result-card {
+      background: #1e293b;
+      border: 2px solid var(--emerald);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 18px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: popScale 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result-card.danger-mode {
+      border-color: var(--danger);
+      background: #27171c;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .result-card.danger-mode .result-badge {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .result-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .chem-equation {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      font-family: 'Be Vietnam Pro', monospace;
+    }
+
+    .result-card.danger-mode .chem-equation {
+      color: #fda4af;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .result-explain {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 11px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-action-main {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .result-card.danger-mode .btn-action-main {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-action-main:hover {
+      transform: translateY(-2px);
+    }
+
+    .summary-box {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 92vh;
+      padding: 18px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+      animation: popScale 0.3s ease;
+    }
+
+    .summary-rank {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin: 4px 0;
+    }
+
+    .summary-stats {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .summary-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .summary-item {
+      background: rgba(30, 41, 59, 0.9);
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .summary-item strong {
+      color: #67e8f9;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 740px) {
+      .lab-wrapper { padding: 8px; gap: 7px; }
+      .lab-title p { display: none; }
+      .workbench { grid-template-columns: 1fr; grid-template-rows: 0.85fr 1.15fr; gap: 8px; }
+      .svg-stage { min-height: 105px; margin: 5px 0; }
+      .mission-desc { font-size: 12px; padding: 6px 9px; margin-bottom: 6px; }
+      .action-btn { padding: 6px 8px; }
+      .action-icon { width: 30px; height: 30px; font-size: 16px; }
+      .action-name { font-size: 11.5px; }
+      .action-sub { display: none; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-wrapper" id="labApp">
+    <!-- Màn hình Đăng Nhập & Bảng Vàng Top 3 -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-card">
+        <div style="font-size: 38px; margin-bottom: 6px;">⚗️</div>
+        <h2 class="login-title">Phòng Thí Nghiệm Pha Chế Ảo</h2>
+        <p class="login-sub">Nhập thông tin của em để bắt đầu thực hành an toàn!</p>
+
+        <div class="login-form-group">
+          <label for="studentNameInput">Họ và tên học sinh:</label>
+          <input type="text" id="studentNameInput" class="login-input" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" />
+        </div>
+
+        <div class="login-form-group">
+          <label for="studentClassInput">Lớp:</label>
+          <input type="text" id="studentClassInput" class="login-input" placeholder="Ví dụ: 10/3" autocomplete="off" />
+        </div>
+
+        <button class="btn-start-game" id="startBtn">🚀 Vào Phòng Thí Nghiệm</button>
+
+        <div class="leaderboard-preview" id="leaderboardPreview">
+          <div class="lb-header-title">🏆 Bảng Vàng Top 3 (Thời gian thực)</div>
+          <div id="top3ListMini">
+            <div class="lb-item-mini"><span>Đang tải dữ liệu từ Google Sheets...</span><span>-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh trạng thái trên cùng -->
+    <header class="hud-bar">
+      <div class="lab-title">
+        <div class="lab-logo" aria-hidden="true">⚗️</div>
+        <div>
+          <h1>Phòng Thí Nghiệm Pha Chế Ảo - Đừng Để Nổ!</h1>
+          <p>Thực hành An toàn Hóa chất &amp; Phản ứng Thực tiễn</p>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-badge" title="Tiến độ màn chơi">🧪 Màn <span id="levelNum">1/7</span></div>
+        <div class="metric-badge lives" title="Số mạng an toàn còn lại" id="livesDisplay">❤️❤️❤️</div>
+        <div class="metric-badge combo" id="comboBadge" style="display:none;">🔥 x<span id="comboNum">2</span></div>
+        <div class="metric-badge score">⭐ <span id="scoreNum">0</span></div>
+        <button class="sound-btn" id="soundBtn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Khu vực thao tác chính -->
+    <main class="workbench">
+      <section class="chamber-panel" id="chamberPanel">
+        <div class="safety-meter-box">
+          <div class="meter-labels">
+            <span style="color: #6ee7b7;">🛡️ Mức độ ổn định</span>
+            <span id="dangerStatusText" style="color: #fde68a;">Chờ thao tác...</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="dangerBar" style="width: 25%;"></div>
+          </div>
+        </div>
+
+        <div class="svg-stage" id="svgStage"></div>
+
+        <div class="sequence-bar">
+          <span class="seq-title" id="seqLabel">Trình tự thực hiện:</span>
+          <div class="seq-slots" id="seqSlots"></div>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <div>
+          <div class="mission-header">
+            <span class="mission-tag" id="missionTag">⚠️ Thí nghiệm 01</span>
+            <span class="mode-pill" id="modePill">Chọn đúng 2 bước theo thứ tự</span>
+          </div>
+          <h2 class="mission-title" id="missionTitle">Pha loãng axit sunfuric (H₂SO₄) đặc</h2>
+          <p class="mission-desc" id="missionDesc">Đang tải dữ liệu phòng thí nghiệm...</p>
+        </div>
+
+        <div class="actions-grid" id="actionsGrid"></div>
+
+        <div class="control-footer">
+          <span class="hint-line" id="footerHint">💡 Hãy suy nghĩ kỹ bản chất hóa học trước khi thao tác!</span>
+          <button class="reset-step-btn" id="resetStepBtn" title="Chọn lại từ bước 1">↺ Chọn lại bước</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Thông báo Kết quả -->
+    <div class="overlay-modal" id="feedbackModal">
+      <div class="result-card" id="resultCard">
+        <div class="result-badge" id="resultBadge">✅ PHẢN ỨNG AN TOÀN (+100 ĐIỂM)</div>
+        <h3 class="result-heading" id="resultHeading">Thao tác chuẩn xác!</h3>
+        <div class="chem-equation" id="chemEquation">H₂SO₄ (đặc) + nH₂O → H₂SO₄·nH₂O (tỏa nhiệt kiểm soát)</div>
+        <div class="result-explain" id="resultExplain">Giải thích chi tiết...</div>
+        <button class="btn-action-main" id="modalContinueBtn">Tiếp tục màn kế tiếp ➔</button>
+      </div>
+    </div>
+
+    <!-- Modal Tổng Kết Cuối Game -->
+    <div class="overlay-modal" id="summaryModal">
+      <div class="summary-box">
+        <div style="font-size: 40px; line-height: 1;" id="summaryEmoji">🏆</div>
+        <div class="summary-rank" id="summaryRank">Nhà Hóa Học An Toàn Xuất Sắc</div>
+        <div class="summary-stats">
+          Điểm tổng kết: <strong style="color:#fde68a; font-size:16px;" id="finalScore">0</strong> |
+          Số tim còn lại: <span id="finalLives">❤️❤️❤️</span>
+        </div>
+        <div class="summary-grid" id="summaryGrid"></div>
+        <div>
+          <button class="btn-action-main" id="playAgainBtn">🔄 Thực hành lại từ Màn 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 👉 ĐÃ TỰ ĐỘNG GẮN URL GOOGLE APPS SCRIPT CỦA CÔ:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfMUcAdlle4OsOLbsI-poJL5UohZugcKojmVcqt91ENRl_7Y-37ns0vmmrk4seRcuF/exec";
+
+    let studentName = "";
+    let studentClass = "";
+
+    const loginOverlay = document.getElementById('loginOverlay');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const studentClassInput = document.getElementById('studentClassInput');
+    const startBtn = document.getElementById('startBtn');
+    const top3ListMini = document.getElementById('top3ListMini');
+
+    startBtn.addEventListener('click', () => {
+      studentName = studentNameInput.value.trim();
+      studentClass = studentClassInput.value.trim();
+      if (!studentName) {
+        alert('Em vui lòng nhập Họ và tên để bắt đầu!');
+        studentNameInput.focus();
+        return;
+      }
+      loginOverlay.style.display = 'none';
+      initLabGame();
+    });
+
+    class LabAudio {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playBeep() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(840, this.ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.08);
+      }
+      playBubbleSuccess() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          const t = this.ctx.currentTime + i * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      }
+      playExplosion() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const duration = 0.7;
+        const bufferSize = this.ctx.sampleRate * duration;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.22));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(320, this.ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(55, this.ctx.currentTime + duration);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        noise.start();
+      }
+    }
+
+    const audio = new LabAudio();
+    const soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      soundBtn.textContent = audio.muted ? '🔇' : '🔊';
+    });
+
+    const LEVELS = [
+      {
+        id: 1, tag: '🧪 Thí nghiệm 01 • Phòng Lab', modeText: 'Chọn đúng trình tự 2 bước',
+        title: 'Pha loãng axit sunfuric (H₂SO₄) đặc',
+        desc: 'Bạn cần pha dung dịch H₂SO₄ loãng từ bình H₂SO₄ đặc 98% và cốc nước cất. Hãy chọn chất cho vào cốc trước và chất rót vào sau theo đúng quy tắc an toàn!',
+        requiredSteps: 2,
+        slotLabels: ['1. Cho vào cốc trước', '2. Rót từ từ vào sau'],
+        correctSequence: ['water_first', 'acid_slow'],
+        equation: 'H₂SO₄ (đặc) + nH₂O → H₂SO₄·nH₂O   (ΔH < 0, tỏa nhiệt rất mạnh)',
+        safeTitle: 'Pha loãng axit đặc chuẩn quy tắc phòng thí nghiệm!',
+        safeExplain: '<strong>Nguyên tắc vàng:</strong> Luôn cho <strong>nước vào cốc trước</strong>, sau đó rót từ từ <strong>axit sunfuric đặc</strong> theo đũa thủy tinh và khuấy nhẹ.',
+        dangerTitle: 'SÔI BÙNG & BẮN AXIT NGUY HIỂM!',
+        dangerExplain: 'Nếu rót nước vào axit đặc, nước nhẹ hơn nên nổi trên bề mặt làm lớp nước sôi bùng tức thì và bắn axit gây bỏng nặng!',
+        summaryRule: 'Pha loãng H₂SO₄ đặc: Rót từ từ axit vào nước, tuyệt đối không làm ngược lại.',
+        options: [
+          { id: 'water_first', icon: '💧', name: 'Nước cất (H₂O)', sub: 'Đổ sẵn vào cốc thủy tinh' },
+          { id: 'acid_first', icon: '☣️', name: 'H₂SO₄ đặc vào trước', sub: 'Rót axit đặc vào cốc rỗng' },
+          { id: 'acid_slow', icon: '🧪', name: 'Rót từ từ H₂SO₄ đặc', sub: 'Chảy dọc đũa thủy tinh & khuấy' },
+          { id: 'pour_water_in', icon: '🚿', name: 'Đổ ào nước vào axit', sub: 'Pha nhanh cho tiết kiệm thời gian' }
+        ],
+        renderSVG: (state) => {
+          let liquidColor = '#38bdf8'; let liquidHeight = 45; let extraEffects = '';
+          if (state === 'step1') { liquidHeight = 65; }
+          else if (state === 'safe') {
+            liquidColor = '#67e8f9'; liquidHeight = 95;
+            extraEffects = `<circle cx="135" cy="145" r="4" fill="#ffffff" class="anim-bubble"/><text x="150" y="38" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ Nhiệt độ ổn định: 38°C</text>`;
+          } else if (state === 'danger') {
+            liquidColor = '#ef4444'; liquidHeight = 85;
+            extraEffects = `<circle cx="125" cy="70" r="8" fill="#fca5a5" class="anim-bubble"/><path d="M110 85 L90 45 M190 85 L210 45" stroke="#f87171" stroke-width="4" stroke-linecap="round"/><text x="150" y="26" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">💥 SÔI BẮN AXIT! (>120°C)</text>`;
+          }
+          const yPos = 175 - liquidHeight;
+          return `<svg viewBox="0 0 300 200"><rect x="85" y="176" width="130" height="8" rx="4" fill="#475569"/><rect x="105" y="${yPos}" width="90" height="${liquidHeight}" rx="4" fill="${liquidColor}" opacity="0.82"/><path d="M102 55 L102 172 C102 175 105 177 108 177 L192 177 C195 177 198 175 198 172 L198 55" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><line x1="175" y1="42" x2="132" y2="168" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>${extraEffects}</svg>`;
+        }
+      },
+      {
+        id: 2, tag: '🚽 An toàn gia đình • Nhà tắm', modeText: 'Chọn 1 phương án xử lý an toàn',
+        title: 'Tẩy rửa bồn cầu và sàn nhà tắm bị ố vàng',
+        desc: 'Trên kệ có chai Nước Javel (NaClO) và chai Nước tẩy bồn cầu chứa axit mạnh (HCl). Nhiều người muốn trộn chung cả hai để tẩy nhanh. Bạn sẽ làm gì?',
+        requiredSteps: 1, slotLabels: ['Phương án xử lý'],
+        correctSequence: ['use_separately'],
+        equation: 'NaClO + 2HCl → NaCl + Cl₂↑ (khí độc vàng lục) + H₂O',
+        safeTitle: 'Tuyệt vời! Bạn đã ngăn chặn thảm họa khí Clo độc hại!',
+        safeExplain: 'Chỉ dùng <strong>một loại chất tẩy duy nhất</strong>, cọ rửa xong xả thật sạch bằng nước rồi mới dùng chất khác. Không bao giờ trộn thuốc tẩy chứa NaClO với các chất tẩy chứa axit.',
+        dangerTitle: 'NGỘ ĐỘC KHÍ CLO (Cl₂) CỰC ĐỘC!',
+        dangerExplain: 'Trộn Nước Javel (NaClO) với axit HCl giải phóng ngay lập tức khí <strong>Clo (Cl₂)</strong> vàng lục gây ngạt thở và tổn thương phổi nghiêm trọng.',
+        summaryRule: 'Không trộn Javel (NaClO) với chất tẩy chứa axit (HCl) vì sinh khí Cl₂ độc.',
+        options: [
+          { id: 'mix_javel_hcl', icon: '☠️', name: 'Trộn Javel + Nước tẩy HCl', sub: 'Pha chung vào xô cho sạch nhanh' },
+          { id: 'use_separately', icon: '🚿', name: 'Dùng 1 loại & xả sạch nước', sub: 'Mở quạt thông gió, không trộn lẫn' },
+          { id: 'mix_vinegar_javel', icon: '🧪', name: 'Trộn Javel với giấm đặc', sub: 'Tăng tính axit để khử mùi' },
+          { id: 'close_door_mix', icon: '🚪', name: 'Đóng kín cửa rồi pha chung', sub: 'Giữ hương thơm trong phòng' }
+        ],
+        renderSVG: (state) => {
+          let effect = '';
+          if (state === 'safe') {
+            effect = `<circle cx="150" cy="110" r="45" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/><text x="150" y="115" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">✨ Sạch sẽ &amp; Thông thoáng!</text>`;
+          } else if (state === 'danger') {
+            effect = `<circle cx="130" cy="95" r="28" fill="#a3e635" opacity="0.65" class="anim-toxic"/><text x="150" y="30" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">☠️ KHÍ CL₂ ĐỘC HẠI BAY LÊN!</text>`;
+          }
+          return `<svg viewBox="0 0 300 200"><rect x="90" y="110" width="120" height="70" rx="12" fill="#334155"/><rect x="110" y="65" width="80" height="48" rx="8" fill="#475569"/><ellipse cx="150" cy="65" rx="42" ry="10" fill="#64748b"/>${effect}</svg>`;
+        }
+      },
+      {
+        id: 3, tag: '🔥 Nhiệt động lực học', modeText: 'Chọn đúng 1 quy tắc đốt cháy',
+        title: 'Đốt cháy cồn y tế hoặc hóa chất dễ cháy',
+        desc: 'Đèn cồn đang cháy bùng trên bàn thí nghiệm và có nguy cơ lan rộng. Cách xử lý nào đúng và an toàn nhất?',
+        requiredSteps: 1, slotLabels: ['Hành động dập lửa'],
+        correctSequence: ['cover_cap'],
+        equation: 'C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O  (cách ly oxi)',
+        safeTitle: 'Dập tắt ngọn lửa an toàn bằng cách cách ly O₂!',
+        safeExplain: 'Dùng nắp đèn cồn đậy kín hoặc dùng tấm vải amiăng/khăn ẩm phủ lên ngọn lửa để <strong>cách ly với khí oxy</strong>, tuyệt đối không dùng nước hắt vào cồn.',
+        dangerTitle: 'LỬA LAN RỘNG DO DÙNG NƯỚC!',
+        dangerExplain: 'Cồn nhẹ hơn nước và tan vô hạn trong nước. Nếu hắt nước vào, cồn sẽ nổi lên trên và trôi lan khắp mặt bàn, làm đám cháy lan rộng hơn bội phần!',
+        summaryRule: 'Đốt cháy cồn: Dùng nắp đậy hoặc khăn ẩm cách ly oxy, không dùng nước.',
+        options: [
+          { id: 'pour_water_fire', icon: '🚿', name: 'Hắt ca nước vào đám cháy', sub: 'Dùng nước dập lửa nhanh chóng' },
+          { id: 'cover_cap', icon: '🧢', name: 'Đậy nắp đèn cồn / Dùng khăn ẩm', sub: 'Cách ly ngọn lửa với oxy không khí' },
+          { id: 'blow_hard', icon: '💨', name: 'Dùng miệng thổi thật mạnh', sub: 'Thổi tắt lửa giống thổi nến' },
+          { id: 'fan_away', icon: '🪭', name: 'Dùng quạt giấy quạt liên tục', sub: 'Đẩy lửa bay đi chỗ khác' }
+        ],
+        renderSVG: (state) => {
+          let flame = '<path d="M150 110 Q140 85 150 60 Q160 85 150 110 Z" fill="#f59e0b" class="anim-fire"/>';
+          if (state === 'safe') flame = '<text x="150" y="110" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ Đã dập tắt lửa</text>';
+          if (state === 'danger') flame = '<path d="M120 120 Q100 70 150 30 Q200 70 180 120 Z" fill="#ef4444" class="anim-fire"/><text x="150" y="30" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">🔥 LỬA LAN RỘNG!</text>';
+          return `<svg viewBox="0 0 300 200"><ellipse cx="150" cy="155" rx="55" ry="16" fill="#cbd5e1"/><rect x="138" y="125" width="24" height="32" rx="4" fill="#94a3b8"/>${flame}</svg>`;
+        }
+      },
+      {
+        id: 4, tag: '⚡ Kim loại mạnh & Nước', modeText: 'Chọn 1 thao tác lấy kim loại',
+        title: 'Lấy mẫu Kim loại Kiềm (Natri - Na) để thí nghiệm',
+        desc: 'Natri là kim loại hoạt động rất mạnh, phản ứng mãnh liệt với nước và ẩm trong không khí. Bạn cần lấy mẫu Na từ lọ bảo quản ra sao?',
+        requiredSteps: 1, slotLabels: ['Thao tác lấy mẫu Na'],
+        correctSequence: ['use_tweezers_oil'],
+        equation: '2Na + 2H₂O → 2NaOH + H₂↑  (tỏa nhiệt mạnh, dễ cháy nổ)',
+        safeTitle: 'Lấy mẫu Natri chuẩn xác bằng dụng cụ chuyên dụng!',
+        safeExplain: 'Dùng <strong>kẹp gắp</strong> lấy viên Natri ra khỏi lọ chứa dầu hỏa, dùng dao sạch cắt miếng nhỏ trên mặt kính đồng hồ. Tuyệt đối không dùng tay chạm trực tiếp.',
+        dangerTitle: 'BỎNG TAY & CHÁY NỔ DO CHẠM TAY!',
+        dangerExplain: 'Natri bám dính mồ hôi tay chứa nước sẽ phản ứng ngay tức khắc tạo NaOH ăn mòn da và giải phóng khí H₂ bắt lửa gây bỏng nặng.',
+        summaryRule: 'Kim loại kiềm (Na, K): Bảo quản ngâm trong dầu hỏa, dùng kẹp gắp và dao cắt.',
+        options: [
+          { id: 'bare_hands', icon: '🖐️', name: 'Dùng tay không bốc viên Na', sub: 'Lấy nhanh cho tiện' },
+          { id: 'use_tweezers_oil', icon: '🥢', name: 'Dùng kẹp gắp & lau dầu hỏa', sub: 'Cắt miếng nhỏ trên kính đồng hồ' },
+          { id: 'hammer_crush', icon: '🔨', name: 'Dùng búa đập vỡ vụn trong tay', sub: 'Chia nhỏ khối Natri' },
+          { id: 'melt_spoon', icon: '🥄', name: 'Đun nóng chảy trong muỗng sắt', sub: 'Làm lỏng để rót dễ dàng' }
+        ],
+        renderSVG: (state) => {
+          let text = '<text x="150" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">Lọ đựng Na ngâm trong dầu hỏa</text>';
+          if (state === 'safe') text = '<text x="150" y="105" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ Dùng kẹp gắp an toàn</text>';
+          if (state === 'danger') text = '<text x="150" y="105" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">💥 PHẢN ỨNG MÃNH LIỆT VỚI NƯỚC TAY!</text>';
+          return `<svg viewBox="0 0 300 200"><rect x="110" y="65" width="80" height="90" rx="10" fill="none" stroke="#94a3b8" stroke-width="4"/><rect x="118" y="85" width="64" height="60" fill="#fef08a" opacity="0.4"/>${text}</svg>`;
+        }
+      },
+      {
+        id: 5, tag: '🥽 Bảo hộ cá nhân', modeText: 'Chọn trang bị bắt buộc trước khi làm thí nghiệm',
+        title: 'Chuẩn bị trước khi thực hành với Hóa chất',
+        desc: 'Trước khi bước vào khu vực thao tác với axit, bazơ mạnh và các chất bay hơi độc hại, bạn cần trang bị những gì?',
+        requiredSteps: 1, slotLabels: ['Trang bị bảo hộ'],
+        correctSequence: ['full_ppe'],
+        equation: 'Bảo vệ mắt, da và đường hô hấp khỏi hóa chất ăn mòn',
+        safeTitle: 'Trang bị bảo hộ chuẩn mực!',
+        safeExplain: 'Luôn mặc áo blouse gọn gàng, đeo <strong>kính bảo hộ</strong> chống bắn tóe, mang <strong>găng tay chuyên dụng</strong> và tóc cột gọn gàng.',
+        dangerTitle: 'NGUY HIỂM KHI THIẾU BẢO HỘ!',
+        dangerExplain: 'Không đeo kính bảo hộ hay găng tay khiến hóa chất bắn vào mắt hoặc da gây tổn thương vĩnh viễn.',
+        summaryRule: 'Luôn mặc áo blouse, đeo kính bảo hộ và găng tay khi làm thí nghiệm.',
+        options: [
+          { id: 'no_ppe', icon: '🩳', name: 'Mặc quần áo thời trang tự do', sub: 'Không cần áo blouse hay kính' },
+          { id: 'full_ppe', icon: '🥽', name: 'Áo blouse + Kính bảo hộ + Găng tay', sub: 'Trang bị bảo hộ tiêu chuẩn Lab' },
+          { id: 'sunglasses', icon: '🕶️', name: 'Đeo kính râm thời trang', sub: 'Chống chói mắt khi nhìn đèn' },
+          { id: 'bare_hands_shoes', icon: '🩴', name: 'Mang dép lê và tay trần', sub: 'Thao tác cho linh hoạt' }
+        ],
+        renderSVG: (state) => {
+          let text = '<text x="150" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">Sẵn sàng trang bị bảo hộ Lab</text>';
+          if (state === 'safe') text = '<text x="150" y="105" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ An toàn tuyệt đối với Kính &amp; Blouse</text>';
+          if (state === 'danger') text = '<text x="150" y="105" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">⚠️ Thiếu bảo hộ dễ gặp tai nạn!</text>';
+          return `<svg viewBox="0 0 300 200"><circle cx="150" cy="85" r="30" fill="#cbd5e1" opacity="0.6"/><path d="M110 160 L110 120 C110 110 190 110 190 120 L190 160 Z" fill="#f8fafc" opacity="0.8"/>${text}</svg>`;
+        }
+      },
+      {
+        id: 6, tag: '👃 Ngửi hóa chất', modeText: 'Chọn đúng kỹ thuật nhận biết mùi',
+        title: 'Kiểm tra mùi của khí Ammonia (NH₃) hoặc Clo (Cl₂)',
+        desc: 'Hóa chất vừa sinh ra trong ống nghiệm có mùi khai hoặc mùi hắc. Bạn muốn kiểm tra mùi của chất khí này. Cách làm nào đúng?',
+        requiredSteps: 1, slotLabels: ['Kỹ thuật ngửi mùi'],
+        correctSequence: ['fan_smell'],
+        equation: 'Kỹ thuật lùa khí bằng tay giúp bảo vệ niêm mạc mũi',
+        safeTitle: 'Kỹ thuật ngửi khí chuẩn xác!',
+        safeExplain: 'Không được ghé mũi sát miệng ống nghiệm. Hãy dùng bàn tay <strong>quạt nhẹ luồng khí</strong> bay về phía mũi từ khoảng cách an toàn.',
+        dangerTitle: 'BỎNG NIÊM MẠC MŨI & NGẤT XỈU!',
+        dangerExplain: 'Ghé mũi sát miệng ống nghiệm ngửi trực tiếp khí độc nồng độ cao làm tổn thương nghiêm trọng đường hô hấp và ngất xỉu.',
+        summaryRule: 'Ngửi khí độc: Dùng tay quạt nhẹ khí về mũi, không ghé sát mũi vào ống nghiệm.',
+        options: [
+          { id: 'direct_sniff', icon: '👃', name: 'Ghé sát mũi vào miệng ống nghiệm', sub: 'Hít thật sâu để nhận biết rõ mùi' },
+          { id: 'fan_smell', icon: '✋', name: 'Dùng tay quạt nhẹ khí về phía mũi', sub: 'Giữ khoảng cách an toàn, hít nhẹ' },
+          { id: 'taste_drop', icon: '👅', name: 'Nếm một giọt dung dịch trên đầu lưỡi', sub: 'Kiểm tra vị chua hay cay' },
+          { id: 'heat_nose', icon: '🔥', name: 'Đun nóng trực tiếp và ghé mặt vào', sub: 'Bay hơi nhanh để ngửi' }
+        ],
+        renderSVG: (state) => {
+          let text = '<text x="150" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">Ống nghiệm tỏa khí cần nhận biết</text>';
+          if (state === 'safe') text = '<text x="150" y="105" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ Dùng tay quạt khí thông minh</text>';
+          if (state === 'danger') text = '<text x="150" y="105" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">☠️ Hít trực tiếp khí độc hại!</text>';
+          return `<svg viewBox="0 0 300 200"><path d="M140 160 L140 80 C140 72 160 72 160 80 L160 160 Z" fill="none" stroke="#cbd5e1" stroke-width="4"/><path d="M125 75 L175 75" stroke="#cbd5e1" stroke-width="4"/>${text}</svg>`;
+        }
+      },
+      {
+        id: 7, tag: '🌡️ Thiết bị đo nhiệt độ', modeText: 'Chọn đúng dụng cụ đo nhiệt',
+        title: 'Đo nhiệt độ dung dịch đang đun sôi hoặc tỏa nhiệt',
+        desc: 'Dung dịch trong bình cầu đang phản ứng tỏa nhiệt mạnh. Bạn cần đo nhiệt độ chính xác bằng nhiệt kế thủy tinh. Thao tác nào cần tránh?',
+        requiredSteps: 1, slotLabels: ['Thao tác đo nhiệt độ'],
+        correctSequence: ['no_bottom_touch'],
+        equation: 'Sử dụng nhiệt kế đúng cách để tránh vỡ bầu thủy tinh',
+        safeTitle: 'Sử dụng nhiệt kế an toàn, chính xác!',
+        safeExplain: 'Đặt bầu nhiệt kế chìm trong dung dịch, không để bầu nhiệt kế chạm sát đáy bình cầu (nơi nhiệt độ cao nhất trực tiếp từ ngọn lửa) để tránh nứt vỡ.',
+        dangerTitle: 'VỠ NHIỆT KẾ & RÒ RỈ THỦY NGÂN!',
+        dangerExplain: 'Để bầu nhiệt kế chạm đáy bình đun trực tiếp làm quá nhiệt cục bộ, vỡ bầu thủy tinh và làm rò rỉ thủy ngân độc hại.',
+        summaryRule: 'Đo nhiệt độ: Không để bầu nhiệt kế chạm đáy bình đun nóng.',
+        options: [
+          { id: 'no_bottom_touch', icon: '🌡️', name: 'Nhúng lơ lửng trong dung dịch, không chạm đáy', sub: 'Cố định bằng kẹp giá thí nghiệm' },
+          { id: 'touch_bottom', icon: '💥', name: 'Ấn sát bầu nhiệt kế chạm chặt đáy bình', sub: 'Đo trực tiếp nguồn nhiệt đáy' },
+          { id: 'stir_liquid', icon: '🥄', name: 'Dùng nhiệt kế làm đũa khuấy hóa chất', sub: 'Khuấy đều cho nhanh tan' },
+          { id: 'measure_flame', icon: '🔥', name: 'Đưa hẳn trực tiếp vào ngọn lửa đèn cồn', sub: 'Đo nhiệt độ ngọn lửa' }
+        ],
+        renderSVG: (state) => {
+          let text = '<text x="150" y="105" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">Bình cầu phản ứng hóa học</text>';
+          if (state === 'safe') text = '<text x="150" y="105" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">✓ Nhiệt kế đặt đúng chuẩn an toàn</text>';
+          if (state === 'danger') text = '<text x="150" y="105" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="bold">🌡️ Vỡ nhiệt kế do chạm đáy quá nhiệt!</text>';
+          return `<svg viewBox="0 0 300 200"><circle cx="150" cy="130" r="45" fill="none" stroke="#cbd5e1" stroke-width="4"/><line x1="150" y1="65" x2="150" y2="155" stroke="#ef4444" stroke-width="3"/>${text}</svg>`;
+        }
+      }
+    ];
+
+    let currentLevelIdx = 0;
+    let score = 0;
+    let lives = 3;
+    let combo = 0;
+    let selectedSequence = [];
+
+    const levelNum = document.getElementById('levelNum');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const scoreNum = document.getElementById('scoreNum');
+    const comboBadge = document.getElementById('comboBadge');
+    const comboNum = document.getElementById('comboNum');
+    const svgStage = document.getElementById('svgStage');
+    const seqSlots = document.getElementById('seqSlots');
+    const seqLabel = document.getElementById('seqLabel');
+    const missionTag = document.getElementById('missionTag');
+    const modePill = document.getElementById('modePill');
+    const missionTitle = document.getElementById('missionTitle');
+    const missionDesc = document.getElementById('missionDesc');
+    const actionsGrid = document.getElementById('actionsGrid');
+    const resetStepBtn = document.getElementById('resetStepBtn');
+    const dangerBar = document.getElementById('dangerBar');
+    const dangerStatusText = document.getElementById('dangerStatusText');
+
+    const feedbackModal = document.getElementById('feedbackModal');
+    const resultCard = document.getElementById('resultCard');
+    const resultBadge = document.getElementById('resultBadge');
+    const resultHeading = document.getElementById('resultHeading');
+    const chemEquation = document.getElementById('chemEquation');
+    const resultExplain = document.getElementById('resultExplain');
+    const modalContinueBtn = document.getElementById('modalContinueBtn');
+
+    const summaryModal = document.getElementById('summaryModal');
+    const summaryRank = document.getElementById('summaryRank');
+    const finalScore = document.getElementById('finalScore');
+    const finalLives = document.getElementById('finalLives');
+    const summaryGrid = document.getElementById('summaryGrid');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    function initLabGame() {
+      currentLevelIdx = 0;
+      score = 0;
+      lives = 3;
+      combo = 0;
+      selectedSequence = [];
+      updateHUD();
+      loadLevel(currentLevelIdx);
+    }
+
+    function updateHUD() {
+      levelNum.textContent = `${currentLevelIdx + 1}/${LEVELS.length}`;
+      livesDisplay.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+      scoreNum.textContent = score.toLocaleString();
+      if (combo > 1) {
+        comboBadge.style.display = 'flex';
+        comboNum.textContent = combo;
+      } else {
+        comboBadge.style.display = 'none';
+      }
+    }
+
+    function loadLevel(idx) {
+      const lvl = LEVELS[idx];
+      selectedSequence = [];
+      missionTag.textContent = lvl.tag;
+      modePill.textContent = lvl.modeText;
+      missionTitle.textContent = lvl.title;
+      missionDesc.textContent = lvl.desc;
+
+      dangerBar.style.width = '25%';
+      dangerStatusText.textContent = 'Mức an toàn tối ưu';
+
+      renderSVGStage(lvl, 'idle');
+      renderSequenceSlots(lvl);
+      renderActions(lvl);
+    }
+
+    function renderSVGStage(lvl, state) {
+      svgStage.innerHTML = lvl.renderSVG(state);
+    }
+
+    function renderSequenceSlots(lvl) {
+      seqSlots.innerHTML = '';
+      lvl.slotLabels.forEach((label, i) => {
+        const slot = document.createElement('div');
+        slot.className = 'seq-slot';
+        if (selectedSequence[i]) {
+          const opt = lvl.options.find(o => o.id === selectedSequence[i]);
+          slot.textContent = opt ? opt.name : selectedSequence[i];
+          slot.classList.add('filled');
+        } else {
+          slot.textContent = label;
+        }
+        seqSlots.appendChild(slot);
+      });
+    }
+
+    function renderActions(lvl) {
+      actionsGrid.innerHTML = '';
+      lvl.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'action-btn';
+        if (selectedSequence.includes(opt.id)) btn.classList.add('chosen');
+        btn.innerHTML = `
+          <div class="action-icon">${opt.icon}</div>
+          <div class="action-text">
+            <span class="action-name">${opt.name}</span>
+            <span class="action-sub">${opt.sub}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => handleActionClick(lvl, opt.id));
+        actionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleActionClick(lvl, optId) {
+      if (selectedSequence.includes(optId)) return;
+      audio.playBeep();
+      selectedSequence.push(optId);
+
+      if (selectedSequence.length === 1 && lvl.requiredSteps === 2) {
+        renderSVGStage(lvl, 'step1');
+        dangerBar.style.width = '55%';
+        dangerStatusText.textContent = 'Đang tiến hành bước 1...';
+      }
+
+      renderSequenceSlots(lvl);
+      renderActions(lvl);
+
+      if (selectedSequence.length === lvl.requiredSteps) {
+        evaluateSequence(lvl);
+      }
+    }
+
+    resetStepBtn.addEventListener('click', () => {
+      audio.playBeep();
+      const lvl = LEVELS[currentLevelIdx];
+      selectedSequence = [];
+      dangerBar.style.width = '25%';
+      dangerStatusText.textContent = 'Mức an toàn tối ưu';
+      renderSVGStage(lvl, 'idle');
+      renderSequenceSlots(lvl);
+      renderActions(lvl);
+    });
+
+    function evaluateSequence(lvl) {
+      let isCorrect = true;
+      for (let i = 0; i < lvl.correctSequence.length; i++) {
+        if (selectedSequence[i] !== lvl.correctSequence[i]) {
+          isCorrect = false;
+          break;
+        }
+      }
+
+      if (isCorrect) {
+        audio.playBubbleSuccess();
+        combo++;
+        const pts = 100 * combo;
+        score += pts;
+        updateHUD();
+        renderSVGStage(lvl, 'safe');
+        dangerBar.style.width = '10%';
+        dangerStatusText.textContent = 'Phản ứng an toàn chuẩn xác!';
+        showFeedback(true, lvl, pts);
+      } else {
+        audio.playExplosion();
+        combo = 0;
+        lives--;
+        updateHUD();
+        document.getElementById('labApp').classList.add('shake-intense', 'danger-flash');
+        setTimeout(() => {
+          document.getElementById('labApp').classList.remove('shake-intense', 'danger-flash');
+        }, 650);
+
+        renderSVGStage(lvl, 'danger');
+        dangerBar.style.width = '100%';
+        dangerStatusText.textContent = 'SỰ CỐ NGUY HIỂM!';
+        showFeedback(false, lvl, 0);
+      }
+    }
+
+    function showFeedback(isSafe, lvl, pts) {
+      feedbackModal.classList.add('active');
+      if (isSafe) {
+        resultCard.className = 'result-card';
+        resultBadge.textContent = `✅ PHẢN ỨNG AN TOÀN (+${pts} ĐIỂM)`;
+        resultHeading.textContent = lvl.safeTitle;
+        chemEquation.innerHTML = lvl.equation;
+        resultExplain.innerHTML = lvl.safeExplain;
+        modalContinueBtn.textContent = (currentLevelIdx < LEVELS.length - 1) ? "Tiếp tục màn kế tiếp ➔" : "Xem tổng kết phòng Lab ➔";
+      } else {
+        resultCard.className = 'result-card danger-mode';
+        resultBadge.textContent = "💥 SỰ CỐ PHÒNG THÍ NGHIỆM! (-1 ❤️)";
+        resultHeading.textContent = lvl.dangerTitle;
+        chemEquation.innerHTML = lvl.equation;
+        resultExplain.innerHTML = lvl.dangerExplain;
+        modalContinueBtn.textContent = (lives > 0) ? "Thử lại thao tác ➔" : "Xem tổng kết thực hành ➔";
+      }
+    }
+
+    modalContinueBtn.addEventListener('click', () => {
+      feedbackModal.classList.remove('active');
+      const isSafe = resultCard.className.includes('danger-mode') === false;
+
+      if (isSafe) {
+        currentLevelIdx++;
+        if (currentLevelIdx < LEVELS.length) {
+          loadLevel(currentLevelIdx);
+        } else {
+          showSummary();
+        }
+      } else {
+        if (lives <= 0) {
+          showSummary();
+        } else {
+          loadLevel(currentLevelIdx);
+        }
+      }
+    });
+
+    function showSummary() {
+      summaryModal.classList.add('active');
+      audio.playBubbleSuccess();
+      finalScore.textContent = score.toLocaleString();
+      finalLives.textContent = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+
+      let rank = "Nhà Hóa Học An Toàn Xuất Sắc";
+      if (lives === 3 && score >= 800) rank = "🏆 Chuyên Gia Phòng Thí Nghiệm Vàng";
+      else if (lives > 0) rank = "🧪 Kỹ Sư Thực Hành Tiêu Chuẩn";
+      else rank = "⚠️ Cần Ôn Tập Lại Kỹ Năng An Toàn Lab";
+      summaryRank.textContent = rank;
+
+      summaryGrid.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const item = document.createElement('div');
+        item.className = 'summary-item';
+        item.innerHTML = `<strong>Màn ${idx + 1}: ${lvl.title}</strong>${lvl.summaryRule}`;
+        summaryGrid.appendChild(item);
+      });
+
+      pushScoreToGoogleSheets();
+    }
+
+    playAgainBtn.addEventListener('click', () => {
+      summaryModal.classList.remove('active');
+      initLabGame();
+    });
+
+    // TÍCH HỢP GOOGLE SHEETS API (Gửi điểm & Lấy Top 3)
+    function pushScoreToGoogleSheets() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+
+      const payload = {
+        name: studentName,
+        classRoom: studentClass,
+        score: score,
+        game: "Phòng Thí Nghiệm Pha Chế Ảo"
+      };
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        console.log("Đã gửi điểm Phòng Thí Nghiệm thành công!");
+        fetchLeaderboardTop3();
+      })
+      .catch(err => console.error("Lỗi gửi điểm Google Sheets:", err));
+    }
+
+    function fetchLeaderboardTop3() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+
+      fetch(APPS_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          if (data && Array.isArray(data)) {
+            top3ListMini.innerHTML = '';
+            data.slice(0, 3).forEach((item, idx) => {
+              const div = document.createElement('div');
+              div.className = 'lb-item-mini';
+              div.innerHTML = `<span>${idx + 1}. ${item.name} (${item.classRoom || 'HS'})</span><span style="color:#fde68a; font-weight:800;">${item.score} đ</span>`;
+              top3ListMini.appendChild(div);
+            });
+          }
+        })
+        .catch(err => {
+          top3ListMini.innerHTML = `<div class="lb-item-mini"><span>Không thể tải bảng vàng.</span><span>-</span></div>`;
+          console.error("Lỗi tải bảng vàng:", err);
+        });
+    }
+
+    fetchLeaderboardTop3();
+  </script>
+</body>
+</html>

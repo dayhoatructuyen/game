@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cân Bằng Cuộc Sống - Trò Chơi pH &amp; Môi Trường</title>
+  <style>
+    :root {
+      --bg-eco: radial-gradient(circle at 20% 15%, #064e3b 0%, #0f172a 65%, #080d19 100%);
+      --panel-bg: rgba(15, 23, 42, 0.86);
+      --panel-border: rgba(52, 211, 153, 0.28);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-eco);
+      color: var(--text-main);
+    }
+
+    .eco-app {
+      width: 100%;
+      height: 100vh;
+      max-height: 610px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Màn hình đăng nhập & Bảng Vàng Top 3 */
+    .login-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 10, 22, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: #0f172a;
+      border: 2.5px solid var(--emerald);
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      animation: popScale 0.3s ease;
+    }
+
+    .login-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #34d399;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 18px;
+    }
+
+    .login-form-group {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .login-form-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .login-input {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .login-input:focus {
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+    }
+
+    .btn-start-game {
+      width: 100%;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start-game:hover {
+      transform: translateY(-2px);
+    }
+
+    .leaderboard-preview {
+      margin-top: 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .lb-header-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .lb-item-mini {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 6px;
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 6px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      padding: 7px 14px;
+      border-radius: var(--radius);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eco-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .game-identity h1 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .game-identity span {
+      display: block;
+      font-size: 11px;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .stat-chip.timer {
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      min-width: 72px;
+      justify-content: center;
+    }
+
+    .stat-chip.timer.low-time {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.75);
+      color: #fecaca;
+      animation: pulseWarn 0.8s infinite alternate;
+    }
+
+    .stat-chip.score {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+
+    .btn-audio {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-audio:hover {
+      transform: scale(1.08);
+      border-color: var(--emerald-bright);
+    }
+
+    .sim-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.96fr 1.24fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .env-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .env-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .env-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .target-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: rgba(6, 182, 212, 0.18);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+
+    .env-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .env-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .svg-viewport {
+      flex: 1;
+      margin: 8px 0;
+      border-radius: 12px;
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.65) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 150px;
+    }
+
+    .svg-viewport svg {
+      width: 100%;
+      height: 100%;
+      max-height: 225px;
+    }
+
+    .falling-drop {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 16px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      transform: translateX(-50%);
+      pointer-events: none;
+      animation: dropFall 0.55s cubic-bezier(0.55, 0.085, 0.68, 0.53) forwards;
+      z-index: 10;
+    }
+
+    @keyframes dropFall {
+      0% { top: 8px; opacity: 1; transform: translateX(-50%) scale(1); }
+      80% { top: 62%; opacity: 1; transform: translateX(-50%) scale(0.95); }
+      100% { top: 68%; opacity: 0; transform: translateX(-50%) scale(1.8); }
+    }
+
+    .ph-readout-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 6px 12px;
+    }
+
+    .ph-live-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .ph-live-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .ph-live-value {
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease;
+    }
+
+    .env-condition-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .control-deck {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      min-height: 0;
+    }
+
+    .ph-scale-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 11px;
+      padding: 9px 11px 11px;
+    }
+
+    .scale-top-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .ph-spectrum-wrapper {
+      position: relative;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        #b91c1c 0%,
+        #ef4444 14%,
+        #f97316 28%,
+        #eab308 42%,
+        #22c55e 50%,
+        #06b6d4 64%,
+        #2563eb 78%,
+        #4f46e5 90%,
+        #581c87 100%
+      );
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .target-zone-highlight {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      border: 2.5px solid #ffffff;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.85);
+      animation: targetPulse 1.4s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .target-zone-tag {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #6ee7b7;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    @keyframes targetPulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 255, 255, 0.65); }
+      50% { box-shadow: 0 0 18px rgba(110, 231, 183, 1); }
+    }
+
+    .ph-needle {
+      position: absolute;
+      top: -11px;
+      width: 4px;
+      height: 44px;
+      background: #ffffff;
+      border-radius: 4px;
+      transform: translateX(-50%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px #000, 0 0 8px #fff;
+      z-index: 5;
+    }
+
+    .ph-needle::before {
+      content: "▼";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 0 2px;
+    }
+
+    .dosage-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dosage-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .dosage-info span {
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .dosage-slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #334155;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #34d399, #06b6d4);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .chemicals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .chem-flask-btn {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      border-radius: 11px;
+      padding: 8px 8px;
+      color: #f8fafc;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .chem-flask-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      background: rgba(30, 58, 138, 0.4);
+      box-shadow: 0 5px 14px rgba(6, 182, 212, 0.22);
+    }
+
+    .flask-icon {
+      font-size: 22px;
+      margin-bottom: 3px;
+    }
+
+    .flask-name {
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .flask-formula {
+      font-size: 11px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.15);
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-top: 3px;
+    }
+
+    .flask-role {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 3px;
+      line-height: 1.2;
+    }
+
+    .verify-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 7px 11px;
+    }
+
+    .stability-status {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stability-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stability-track {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stability-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.12s linear;
+    }
+
+    .btn-confirm-balance {
+      background: #334155;
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: not-allowed;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-confirm-balance.ready {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: #6ee7b7;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+    }
+
+    @keyframes floatBubble {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.85; }
+      100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+    }
+    .svg-bubble { animation: floatBubble 1.8s infinite ease-out; }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 12, 24, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .feedback-card {
+      background: #0f172a;
+      border: 2.5px solid var(--emerald);
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 18px 22px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      animation: popScale 0.26s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .feedback-card.danger {
+      border-color: var(--danger);
+      background: #1f1116;
+    }
+
+    .fb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .feedback-card.danger .fb-badge {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .fb-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .fb-equation {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+
+    .fb-explain {
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.52;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.55);
+      padding: 10px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-modal-main {
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      color: #ffffff;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .summary-card {
+      background: #0f172a;
+      border: 2.5px solid #34d399;
+      border-radius: 18px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 92vh;
+      padding: 16px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+    }
+
+    .summary-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #34d399;
+      margin: 2px 0;
+    }
+
+    .summary-sub {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .recap-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.65);
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .recap-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+
+    .recap-box b {
+      color: #67e8f9;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 740px) {
+      .eco-app { padding: 6px 8px; gap: 6px; max-height: 100vh; }
+      .game-identity span { display: none; }
+      .sim-grid { grid-template-columns: 1fr; grid-template-rows: 0.85fr 1.15fr; gap: 6px; }
+      .svg-viewport { min-height: 95px; margin: 4px 0; }
+      .flask-role { display: none; }
+      .recap-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="eco-app" id="ecoApp">
+    <!-- Màn hình đăng nhập & Bảng Vàng Top 3 -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-card">
+        <div style="font-size: 36px; margin-bottom: 6px;">⚖️</div>
+        <h2 class="login-title">Cân Bằng Cuộc Sống - pH &amp; Môi Trường</h2>
+        <p class="login-sub">Nhập thông tin của em để bắt đầu chinh phục phòng thí nghiệm!</p>
+        
+        <div class="login-form-group">
+          <label for="studentNameInput">Họ và tên học sinh:</label>
+          <input type="text" id="studentNameInput" class="login-input" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" />
+        </div>
+        
+        <div class="login-form-group">
+          <label for="studentClassInput">Lớp:</label>
+          <input type="text" id="studentClassInput" class="login-input" placeholder="Ví dụ: 10/3" autocomplete="off" />
+        </div>
+
+        <button class="btn-start-game" id="startBtn">🚀 Bắt Đầu Thử Thách</button>
+
+        <div class="leaderboard-preview" id="leaderboardPreview">
+          <div class="lb-header-title">🏆 Bảng Vàng Top 3 (Cập nhật thời gian thực)</div>
+          <div class="list-mini" id="top3ListMini">
+            <div class="lb-item-mini"><span>Đang tải dữ liệu từ Google Sheets...</span><span>-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh tiêu đề trên cùng -->
+    <header class="hud-header">
+      <div class="game-identity">
+        <div class="eco-badge-icon" aria-hidden="true">⚖️</div>
+        <div>
+          <h1>Cân Bằng Cuộc Sống - Trò Chơi pH &amp; Môi Trường</h1>
+          <span>Phòng Mô Phỏng Cân Bằng Axit – Bazơ Thực Tiễn</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip">🌱 Màn: <span id="stageCounter">1/6</span></div>
+        <div class="stat-chip timer" id="timerChip">⏱️ <span id="timerText">45s</span></div>
+        <div class="stat-chip score">⭐ <span id="scoreText">0</span></div>
+        <button class="btn-audio" id="audioBtn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Khu vực chơi chính -->
+    <main class="sim-grid">
+      <section class="env-panel">
+        <div>
+          <div class="env-header">
+            <span class="env-tag" id="stageTag">🌾 Màn 01 • Nông nghiệp</span>
+            <span class="target-pill" id="targetRangeBadge">🎯 Mục tiêu: pH 6.5 – 7.0</span>
+          </div>
+          <h2 class="env-title" id="stageTitle">Cải tạo đất ruộng bị chua phèn</h2>
+          <p class="env-desc" id="stageDesc">Đang tải dữ liệu môi trường...</p>
+        </div>
+
+        <div class="svg-viewport" id="svgViewport"></div>
+
+        <div class="ph-readout-bar">
+          <div class="ph-live-box">
+            <span class="ph-live-label">Chỉ số pH hiện tại:</span>
+            <span class="ph-live-value" id="phNumberDisplay">4.20</span>
+          </div>
+          <span class="env-condition-badge" id="conditionBadge">⚠️ Quá chua</span>
+        </div>
+      </section>
+
+      <section class="control-deck">
+        <div class="ph-scale-card">
+          <div class="scale-top-labels">
+            <span style="color:#f87171;">AXIT MẠNH (0)</span>
+            <span style="color:#4ade80;">TRUNG TÍNH (7)</span>
+            <span style="color:#a78bfa;">BAZƠ MẠNH (14)</span>
+          </div>
+
+          <div class="ph-spectrum-wrapper" id="phSpectrum">
+            <div class="target-zone-highlight" id="targetHighlight">
+              <span class="target-zone-tag" id="targetZoneTag">Vùng an toàn</span>
+            </div>
+            <div class="ph-needle" id="phNeedle" style="left: 30%;"></div>
+          </div>
+
+          <div class="scale-ticks">
+            <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            <span style="color:#4ade80;font-weight:900;">7</span>
+            <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+          </div>
+        </div>
+
+        <div class="dosage-card">
+          <div class="dosage-info">💧 Liều lượng: <span id="dosageLabel">Vừa phải (×1.0)</span></div>
+          <div class="dosage-slider-wrap">
+            <input type="range" id="dosageSlider" min="1" max="3" step="1" value="2" aria-label="Điều chỉnh liều lượng hóa chất" />
+          </div>
+        </div>
+
+        <div class="chemicals-row" id="chemicalsRow"></div>
+
+        <div class="verify-bar">
+          <div class="stability-status">
+            <div class="stability-label">
+              <span id="stabilityHint">Đưa kim pH vào vùng xanh mục tiêu</span>
+              <span id="stabilityTimerText">0.0 / 3.0s</span>
+            </div>
+            <div class="stability-track">
+              <div class="stability-fill" id="stabilityFill"></div>
+            </div>
+          </div>
+          <button class="btn-confirm-balance" id="confirmBtn" disabled>✓ Xác nhận ổn định</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Kết quả -->
+    <div class="modal-overlay" id="resultModal">
+      <div class="feedback-card" id="feedbackCard">
+        <div class="fb-badge" id="fbBadge">✅ CÂN BẰNG SINH THÁI THÀNH CÔNG!</div>
+        <h3 class="fb-title" id="fbTitle">Đất ruộng đã đạt độ pH lý tưởng!</h3>
+        <div class="fb-equation" id="fbEquation">CaCO<sub>3</sub> + 2H<sup>+</sup> → Ca<sup>2+</sup> + CO<sub>2</sub>↑ + H<sub>2</sub>O</div>
+        <div class="fb-explain" id="fbExplain">Giải thích chi tiết...</div>
+        <button class="btn-modal-main" id="modalNextBtn">Tiếp tục màn kế tiếp ➔</button>
+      </div>
+    </div>
+
+    <!-- Modal Tổng kết -->
+    <div class="modal-overlay" id="summaryModal">
+      <div class="summary-card">
+        <div style="font-size: 38px; line-height: 1;" id="summaryTrophy">🏆</div>
+        <div class="summary-title" id="summaryRankTitle">Danh hiệu: Chuyên Gia Cân Bằng Sinh Thái</div>
+        <div class="summary-sub">
+          Tổng điểm của bạn: <strong style="color:#fde68a; font-size:16px;" id="finalScoreDisplay">0</strong>
+        </div>
+        <div class="recap-grid" id="recapGrid"></div>
+        <div>
+          <button class="btn-modal-main" id="restartBtn">🔄 Chơi lại từ Màn 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 👉 THAY ĐƯỜNG DẪN WEB APP URL CỦA CÔ VÀO ĐÂY:
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfMUcAdlle4OsOLbsI-poJL5UohZugcKojmVcqt91ENRl_7Y-37ns0vmmrk4seRcuF/exec";
+    class EcoAudio {
+      constructor() {
+        this.muted = false;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playDrop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(480, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(920, this.ctx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.1);
+      }
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const t = this.ctx.currentTime + i * 0.07;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.18, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.36);
+        });
+      }
+    }
+
+    const sfx = new EcoAudio();
+
+    const STAGES = [
+      {
+        id: 1,
+        tag: '🌾 Màn 01 • Nông nghiệp',
+        title: 'Cải tạo đất ruộng bị chua phèn',
+        desc: 'Đất nhiễm phèn làm rễ lúa bị ngộ độc. Hãy khử chua đưa pH đất về mức trung tính lý tưởng!',
+        initialPH: 4.2,
+        targetMin: 6.5,
+        targetMax: 7.0,
+        equation: 'CaCO<sub>3</sub> + 2H<sup>+</sup> → Ca<sup>2+</sup> + CO<sub>2</sub>↑ + H<sub>2</sub>O',
+        winTitle: 'Đất ruộng đã hết chua phèn, cây lúa xanh tốt!',
+        winExplain: 'Đá vôi nghiền (CaCO₃) giúp trung hòa ion H⁺ trong đất phèn một cách bền vững.',
+        recapText: 'Khử chua đất phèn: Dùng đá vôi (CaCO₃) hoặc vôi bột (CaO).',
+        chemicals: [
+          { id: 'cao', icon: '⚪', name: 'Vôi bột', formula: 'CaO', role: 'Tăng pH nhanh', delta: 1.35, dropColor: '#f8fafc' },
+          { id: 'caco3', icon: '🪨', name: 'Đá vôi', formula: 'CaCO<sub>3</sub>', role: 'Tăng pH bền vững', delta: 0.65, dropColor: '#e2e8f0' },
+          { id: 'nh4cl', icon: '🧪', name: 'Đạm amoni', formula: 'NH<sub>4</sub>Cl', role: 'Làm chua đất!', delta: -0.75, dropColor: '#facc15' }
+        ],
+        renderSVG: (ph, min, max) => `
+          <svg viewBox="0 0 300 200">
+            <rect x="20" y="138" width="260" height="46" rx="12" fill="${ph >= min && ph <= max ? '#78350f' : '#92400e'}"/>
+            <path d="M150 138 L150 65" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="150" cy="85" r="20" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+          </svg>`
+      }
+      // Các màn tiếp theo...
+    ];
+
+    let currentStageIdx = 0;
+    let currentPH = 4.2;
+    let score = 0;
+    let timeLeft = 45;
+    let timerInterval = null;
+    let stabilityTimer = 0;
+    let isStableRunning = false;
+    let studentName = "";
+    let studentClass = "";
+
+    const loginOverlay = document.getElementById('loginOverlay');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const studentClassInput = document.getElementById('studentClassInput');
+    const startBtn = document.getElementById('startBtn');
+    const top3ListMini = document.getElementById('top3ListMini');
+
+    startBtn.addEventListener('click', () => {
+      studentName = studentNameInput.value.trim();
+      studentClass = studentClassInput.value.trim();
+      if (!studentName) {
+        alert('Em vui lòng nhập Họ và tên!');
+        studentNameInput.focus();
+        return;
+      }
+      loginOverlay.style.display = 'none';
+      loadStage(currentStageIdx);
+    });
+
+    function loadStage(idx) {
+      const stage = STAGES[0]; // Rút gọn mẫu
+      document.getElementById('stageCounter').textContent = `${idx + 1}/6`;
+      document.getElementById('stageTitle').textContent = stage.title;
+      document.getElementById('stageDesc').textContent = stage.desc;
+      // Khởi chạy game...
+    }
+
+    function fetchLeaderboardTop3() {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) return;
+      fetch(APPS_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          if (data && Array.isArray(data)) {
+            top3ListMini.innerHTML = '';
+            data.slice(0, 3).forEach((item, i) => {
+              const div = document.createElement('div');
+              div.className = 'lb-item-mini';
+              div.innerHTML = `<span>${i + 1}. ${item.name} (${item.classRoom || 'HS'})</span><span style="color:#fde68a; font-weight:800;">${item.score} đ</span>`;
+              top3ListMini.appendChild(div);
+            });
+          }
+        })
+        .catch(err => console.error("Lỗi tải bảng vàng:", err));
+    }
+
+    fetchLeaderboardTop3();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Báu Hóa Học Đời Sống - Bản Đồ Kho Báu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(155deg, #07192f 0%, #0d3b66 55%, #0f4c5c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+
+    .game-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      background: rgba(10, 29, 52, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Màn hình chào */
+    .welcome {
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .hero-box {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 14px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #14b8a6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.35);
+      animation: floatSlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .welcome h1 {
+      margin: 0 0 10px;
+      font-size: 27px;
+      color: #fde68a;
+    }
+
+    .welcome p {
+      max-width: 600px;
+      margin: 0 auto 20px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+
+    .hi-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hi-card strong {
+      display: block;
+      color: #5eead4;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .hi-card span {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #1a1404;
+      border: none;
+      border-radius: 15px;
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Thanh thông tin */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pill.gold { color: #fde047; }
+    .pill.teal { color: #5eead4; }
+
+    .btn-small {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* TẤM BẢN ĐỒ KHO BÁU CUỘN GIẤY */
+    .scroll-map-wrapper {
+      position: relative;
+      background: linear-gradient(180deg, #f7dfb0 0%, #edd096 55%, #e2be7c 100%);
+      border: 2px solid #b47b38;
+      border-radius: 18px;
+      padding: 12px 16px 14px;
+      margin-bottom: 16px;
+      box-shadow:
+        inset 0 0 24px rgba(133, 77, 14, 0.25),
+        0 10px 24px rgba(0, 0, 0, 0.35);
+      color: #3b230c;
+    }
+
+    .scroll-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #5c3310;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .scroll-top-bar span.badge-map {
+      background: rgba(120, 53, 15, 0.14);
+      border: 1px solid rgba(120, 53, 15, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .map-board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 6.2;
+      min-height: 215px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.18), transparent 35%),
+        radial-gradient(circle at 80% 70%, rgba(20, 184, 166, 0.16), transparent 40%),
+        rgba(255, 248, 228, 0.55);
+      border: 1.5px dashed rgba(146, 64, 14, 0.45);
+      overflow: hidden;
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .island-stop {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+      transition: transform 0.25s ease;
+    }
+
+    .island-stop.current {
+      transform: translate(-50%, -50%) scale(1.08);
+      z-index: 4;
+    }
+
+    .island-mound {
+      width: 58px;
+      height: 30px;
+      margin: 0 auto -12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 30%, #fde68a, #d97706 78%, #92400e);
+      border: 2px solid #78350f;
+      box-shadow: 0 4px 8px rgba(120, 53, 15, 0.35);
+      position: relative;
+    }
+
+    .island-mound::after {
+      content: "🌴";
+      position: absolute;
+      top: -15px;
+      right: -4px;
+      font-size: 15px;
+    }
+
+    .stop-chest {
+      font-size: 22px;
+      line-height: 1;
+      display: inline-block;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.28));
+    }
+
+    .island-label {
+      margin-top: 3px;
+      display: inline-block;
+      background: rgba(59, 35, 12, 0.88);
+      color: #fef3c7;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .island-stop.current .island-label {
+      background: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(15, 118, 110, 0.65);
+    }
+
+    .island-stop.opened .island-label {
+      background: #b45309;
+      color: #fef08a;
+    }
+
+    .explorer-walker {
+      position: absolute;
+      transform: translate(-50%, -115%);
+      z-index: 6;
+      font-size: 26px;
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
+      animation: walkBounce 1.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes walkBounce {
+      0%, 100% { transform: translate(-50%, -115%) rotate(-4deg); }
+      50% { transform: translate(-50%, -126%) rotate(4deg); }
+    }
+
+    /* Panel Câu hỏi & Mở rương */
+    .panel {
+      background: #0d2847;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .scene-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .scene-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scene-emoji {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .scene-info small {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #5eead4;
+      text-transform: uppercase;
+    }
+
+    .scene-info strong {
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .target-chest-tag {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .question {
+      font-size: 15.5px;
+      line-height: 1.55;
+      margin: 0 0 14px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .opt {
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .opt:hover:not(:disabled) {
+      background: rgba(20, 184, 166, 0.2);
+      border-color: #2dd4bf;
+      transform: translateY(-1px);
+    }
+
+    .opt:disabled {
+      cursor: default;
+    }
+
+    .opt-tag {
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt.correct {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: #22c55e;
+      color: #dcfce7;
+    }
+
+    .opt.wrong {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: #ef4444;
+      color: #fee2e2;
+    }
+
+    .hint-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 13px;
+    }
+
+    .chest-stage {
+      display: none;
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.12), rgba(20, 184, 166, 0.12));
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
+      text-align: center;
+    }
+
+    .chest-stage.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chest-click-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.35);
+      animation: pulseChest 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulseChest {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .loot-reveal {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 15px;
+      background: rgba(7, 25, 46, 0.92);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+    }
+
+    .loot-reveal.open {
+      display: block;
+      animation: popLoot 0.38s cubic-bezier(0.2, 1.25, 0.4, 1);
+    }
+
+    @keyframes popLoot {
+      0% { opacity: 0; transform: scale(0.72) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .loot-item-icon {
+      font-size: 48px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .loot-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+
+    .loot-desc {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #14b8a6, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .retry-note {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      font-size: 13.5px;
+    }
+
+    .retry-note.show {
+      display: block;
+    }
+
+    /* Túi vật phẩm */
+    .bag-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bag-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .bag-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bag-chip {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Tổng kết */
+    .finish-box {
+      text-align: center;
+      padding: 14px 6px;
+    }
+
+    .collected-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .col-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .col-card .ic {
+      font-size: 30px;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .col-card strong {
+      display: block;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .col-card span {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .spark {
+      position: fixed;
+      pointer-events: none;
+      font-size: 20px;
+      z-index: 999;
+      animation: flyUp 0.9s ease-out forwards;
+    }
+
+    @keyframes flyUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-64px) scale(1.3); }
+    }
+
+    @media (max-width: 640px) {
+      .highlights, .options, .collected-grid {
+        grid-template-columns: 1fr;
+      }
+      .map-board {
+        aspect-ratio: auto;
+        height: 250px;
+      }
+      .island-mound {
+        width: 46px;
+        height: 24px;
+      }
+      .island-label {
+        font-size: 9.5px;
+        padding: 2px 5px;
+      }
+      .game-wrap {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrap" id="gameRoot"></div>
+
+  <script>
+    // Tọa độ (%) các hòn đảo trên tấm bản đồ kho báu (x: 0..100, y: 0..100)
+    const MAP_COORDS = [
+      { x: 14, y: 28 },
+      { x: 38, y: 68 },
+      { x: 52, y: 26 },
+      { x: 68, y: 66 },
+      { x: 85, y: 28 },
+      { x: 88, y: 74 }
+    ];
+
+    const RAW_STAGES = [
+      {
+        stop: "Chặng 1 • Gian Bếp",
+        art: "🫖",
+        chestLabel: "Chặng 1 • Ấm Sạch",
+        question: "Cặn trắng bám ở đáy ấm đun nước lâu ngày chủ yếu là muối carbonate của Ca và Mg. Nguyên liệu nhà bếp nào giúp tẩy sạch cặn an toàn?",
+        hint: "Acid hữu cơ nhẹ có sẵn trong gian bếp sẽ hòa tan lớp cặn carbonate.",
+        correctOpt: "Giấm ăn (chứa acetic acid CH₃COOH)",
+        wrongOpts: [
+          "Dầu ăn thực vật",
+          "Đường kính trắng (saccharose)",
+          "Nước lọc thông thường"
+        ],
+        loot: {
+          icon: "✨",
+          name: "Giọt Sương Tinh Khiết",
+          desc: "Acetic acid trong giấm ăn giúp hòa tan cặn CaCO₃, trả lại lòng ấm sáng bóng."
+        }
+      },
+      {
+        stop: "Chặng 2 • Tiệm Bánh",
+        art: "🧁",
+        chestLabel: "Chặng 2 • Bột Nở",
+        question: "Baking soda (NaHCO₃) thường được dùng làm bánh xốp hoặc khử mùi nhẹ nhờ đặc điểm nào sau đây?",
+        hint: "Khi gặp nhiệt, muối này giải phóng khí làm nở bọt khí bên trong bột bánh.",
+        correctOpt: "Khi gặp nhiệt sinh khí CO₂ giúp bánh nở xốp",
+        wrongOpts: [
+          "Là chất tẩy màu mạnh như nước Javel",
+          "Làm đông cứng nước ở nhiệt độ phòng",
+          "Không phản ứng khi đun nóng"
+        ],
+        loot: {
+          icon: "🥐",
+          name: "Bánh Bông Lan Mây Xốp",
+          desc: "Khí CO₂ sinh ra khi đun nóng NaHCO₃ tạo nên kết cấu mềm xốp hấp dẫn."
+        }
+      },
+      {
+        stop: "Chặng 3 • Vườn Cây",
+        art: "🍌",
+        chestLabel: "Chặng 3 • Quả Chín",
+        question: "Chất khí tự nhiên nào đóng vai trò thúc đẩy quá trình chín đều của nhiều loại trái cây như chuối, xoài, bơ?",
+        hint: "Đây là một hydrocarbon không no đơn giản (C₂H₄) có dạng khí.",
+        correctOpt: "Khí ethylene (C₂H₄)",
+        wrongOpts: [
+          "Khí nitrogen (N₂)",
+          "Khí carbon monoxide (CO)",
+          "Khí lưu huỳnh đioxide (SO₂)"
+        ],
+        loot: {
+          icon: "🍍",
+          name: "Trái Thơm Hoàng Kim",
+          desc: "Ethylene kích thích quá trình chín tự nhiên giúp trái cây lên màu đẹp và ngọt hơn."
+        }
+      },
+      {
+        stop: "Chặng 4 • Bờ Biển",
+        art: "🧴",
+        chestLabel: "Chặng 4 • Chắn Nắng",
+        question: "Hợp chất nào thường xuất hiện trong kem chống nắng vật lí để phản xạ và tán xạ tia tử ngoại (UV)?",
+        hint: "Một oxide kim loại màu trắng, rất quen thuộc trong mỹ phẩm bảo vệ da.",
+        correctOpt: "Zinc oxide (ZnO) hoặc Titanium dioxide (TiO₂)",
+        wrongOpts: [
+          "Muối ăn tinh khiết (NaCl)",
+          "Phèn chua",
+          "Dầu hỏa"
+        ],
+        loot: {
+          icon: "🛡️",
+          name: "Khiên Pha Lê Chống UV",
+          desc: "ZnO và TiO₂ tạo lớp màng chắn giúp giảm tác hại của tia UV lên làn da."
+        }
+      },
+      {
+        stop: "Chặng 5 • Cánh Đồng",
+        art: "🌱",
+        chestLabel: "Chặng 5 • Phù Sa",
+        question: "Khi đất trồng bị chua (dư độ acid), người nông dân thường dùng chất nào để khử chua cho đất?",
+        hint: "Chất có tính base dễ tìm, thường làm từ đá vôi.",
+        correctOpt: "Vôi (CaO, Ca(OH)₂ hoặc đá vôi nghiền)",
+        wrongOpts: [
+          "Muối ăn (NaCl)",
+          "Đường cát",
+          "Cồn y tế"
+        ],
+        loot: {
+          icon: "🌿",
+          name: "Mầm Xanh Phù Sa",
+          desc: "Vôi giúp trung hòa độ chua của đất, giúp cây trồng dễ hấp thụ dưỡng chất."
+        }
+      },
+      {
+        stop: "Chặng 6 • Kho Báu Cuối",
+        art: "🧪",
+        chestLabel: "Chặng 6 • Nguyên Tố",
+        question: "Vì sao không nên trộn lẫn nước Javel với chất tẩy rửa có tính acid mạnh?",
+        hint: "Phản ứng sinh ra một chất khí độc hại có màu vàng lục.",
+        correctOpt: "Vì sinh ra khí chlorine (Cl₂) rất độc cho đường hô hấp",
+        wrongOpts: [
+          "Vì tạo ra nước tinh khiết uống được",
+          "Vì làm mát căn phòng ngay lập tức",
+          "Vì biến dung dịch thành mật ong"
+        ],
+        loot: {
+          icon: "👑",
+          name: "Vương Miện An Toàn Hóa Học",
+          desc: "Hiểu đúng tính chất hóa chất giúp bảo vệ sức khỏe bản thân và mọi người xung quanh."
+        }
+      }
+    ];
+
+    let preparedStages = [];
+    let state = {
+      started: false,
+      step: 0,
+      score: 0,
+      solved: false,
+      chestOpened: false,
+      collected: []
+    };
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestions() {
+      preparedStages = RAW_STAGES.map(st => {
+        const allOpts = [st.correctOpt, ...st.wrongOpts];
+        const shuffledOpts = shuffleArray(allOpts);
+        const correctIdx = shuffledOpts.indexOf(st.correctOpt);
+        return {
+          ...st,
+          options: shuffledOpts,
+          answer: correctIdx
+        };
+      });
+    }
+
+    function spawnSparks(x, y, icons) {
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement("div");
+        s.className = "spark";
+        s.textContent = icons[i % icons.length];
+        s.style.left = (x + (Math.random() * 70 - 35)) + "px";
+        s.style.top = (y + (Math.random() * 24 - 12)) + "px";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 920);
+      }
+    }
+
+    function renderWelcome() {
+      document.getElementById("gameRoot").innerHTML = `
+        <div class="welcome">
+          <div class="hero-box">🗺️</div>
+          <h1>Hành Trình Tìm Kho Báu Hóa Học Đời Sống</h1>
+          <p>
+            Khám phá tấm <strong>bản đồ kho báu</strong> với các hòn đảo nối nhau bằng đường nét đứt uốn lượn.
+            Giải câu đố có <strong>đáp án xáo trộn ngẫu nhiên</strong> và nhấn mở từng rương nhận vật phẩm riêng biệt!
+          </p>
+          <div class="highlights">
+            <div class="hi-card">
+              <strong>🗺️ Bản Đồ Đảo &amp; Đường Nét Đứt</strong>
+              <span>Nhà thám hiểm di chuyển qua từng chặng trên bản đồ.</span>
+            </div>
+            <div class="hi-card">
+              <strong>🔀 Đáp Án Lộn Xộn Ngẫu Nhiên</strong>
+              <span>Vị trí đáp án đúng thay đổi ngẫu nhiên qua từng lượt chơi.</span>
+            </div>
+            <div class="hi-card">
+              <strong>🎁 Mở Rương Bất Ngờ</strong>
+              <span>Mỗi rương rơi ra một vật phẩm riêng gắn với đời sống.</span>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="startJourney()">
+            🚀 Bắt đầu trò chơi
+          </button>
+        </div>
+      `;
+    }
+
+    function startJourney() {
+      prepareQuestions();
+      state = {
+        started: true,
+        step: 0,
+        score: 0,
+        solved: false,
+        chestOpened: false,
+        collected: []
+      };
+      renderPlay();
+    }
+
+    function renderTreasureMapScroll() {
+      const curStage = preparedStages[state.step];
+      const curCoord = MAP_COORDS[state.step] || MAP_COORDS[0];
+
+      // Tạo đường cong nét đứt nối các đảo trên viewBox 1000x388
+      let pathD = "";
+      MAP_COORDS.forEach((pt, idx) => {
+        const px = Math.round(pt.x * 10);
+        const py = Math.round(pt.y * 3.88);
+        if (idx === 0) {
+          pathD += `M ${px} ${py}`;
+        } else {
+          const prev = MAP_COORDS[idx - 1];
+          const prevX = Math.round(prev.x * 10);
+          const prevY = Math.round(prev.y * 3.88);
+          const cx = Math.round((prevX + px) / 2);
+          const cy = Math.round((prevY + py) / 2) - (idx % 2 === 0 ? 32 : -32);
+          pathD += ` Q ${cx} ${cy}, ${px} ${py}`;
+        }
+      });
+
+      return `
+        <div class="scroll-map-wrapper">
+          <div class="scroll-top-bar">
+            <span>📜 BẢN ĐỒ KHO BÁU • Đang ở: ${curStage.stop}</span>
+            <span class="badge-map">🧰 Đã mở ${state.collected.length}/${preparedStages.length} rương</span>
+          </div>
+
+          <div class="map-board">
+            <svg class="map-svg" viewBox="0 0 1000 388" preserveAspectRatio="none">
+              <path d="${pathD}" fill="none" stroke="#9a3412" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round" opacity="0.72" />
+            </svg>
+
+            <div class="explorer-walker" style="left:${curCoord.x}%; top:${curCoord.y}%;" title="Vị trí hiện tại">
+              🧭
+            </div>
+
+            ${preparedStages.map((st, idx) => {
+              const coord = MAP_COORDS[idx];
+              const isDone = state.collected.some(c => c.index === idx);
+              const isCurrent = idx === state.step;
+              let cls = "island-stop";
+              if (isDone) cls += " opened";
+              else if (isCurrent) cls += " current";
+
+              const chestGlyph = isDone ? "📭" : "🧰";
+
+              return `
+                <div class="${cls}" style="left:${coord.x}%; top:${coord.y}%;">
+                  <div class="island-mound"></div>
+                  <span class="stop-chest">${chestGlyph}</span>
+                  <span class="island-label">${st.chestLabel}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBag() {
+      if (!state.collected.length) {
+        return `
+          <div class="bag-bar">
+            <div class="bag-title">🎒 Túi vật phẩm kho báu (Chưa có vật phẩm — hãy giải đố và nhấn mở rương!)</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bag-bar">
+          <div class="bag-title">🎒 Túi vật phẩm kho báu đã thu thập (${state.collected.length}/${preparedStages.length}):</div>
+          <div class="bag-items">
+            ${state.collected.map(item => `
+              <span class="bag-chip">${item.icon} ${item.name}</span>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlay() {
+      const st = preparedStages[state.step];
+      const letters = ["A", "B", "C", "D"];
+      state.solved = false;
+      state.chestOpened = false;
+
+      document.getElementById("gameRoot").innerHTML = `
+        <div class="hud">
+          <div class="hud-left">
+            <div class="pill gold">⭐ Điểm: <span id="scoreVal">${state.score}</span></div>
+            <div class="pill teal">🗺️ Chặng ${state.step + 1}/${preparedStages.length}</div>
+          </div>
+          <div class="hud-right">
+            <button type="button" class="btn-small" onclick="showHint()">💡 Gợi ý</button>
+            <button type="button" class="btn-small" onclick="renderWelcome()">Trang đầu</button>
+          </div>
+        </div>
+
+        ${renderTreasureMapScroll()}
+
+        <div class="panel">
+          <div class="scene-header">
+            <div class="scene-info">
+              <div class="scene-emoji">${st.art}</div>
+              <div>
+                <small>${st.stop}</small>
+                <strong>Mật mã mở ${st.chestLabel}</strong>
+              </div>
+            </div>
+            <div class="target-chest-tag">🧰 Đích đến: ${st.chestLabel}</div>
+          </div>
+
+          <p class="question">${st.question}</p>
+
+          <div class="options">
+            ${st.options.map((opt, i) => `
+              <button type="button" class="opt" onclick="selectAnswer(${i})">
+                <span class="opt-tag">${letters[i]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="hint-box" id="hintBox">💡 <strong>Gợi ý:</strong> ${st.hint}</div>
+
+          <div class="retry-note" id="retryNote">
+            <span>Chưa đúng mã rương! Bạn hãy chọn lại đáp án khác nhé.</span>
+          </div>
+
+          <div class="chest-stage" id="chestStage">
+            <div style="font-size:14px; color:#fde68a; font-weight:700; margin-bottom:10px;">
+              🔓 Đã giải đúng mật mã! Rương kho báu đã sẵn sàng!
+            </div>
+            <button type="button" class="chest-click-btn" id="openChestBtn" onclick="openChest(event)">
+              <span>🧰</span>
+              <span>Nhấn mở rương</span>
+            </button>
+
+            <div class="loot-reveal" id="lootReveal">
+              <span class="loot-item-icon">${st.loot.icon}</span>
+              <div class="loot-name">Vật phẩm nhận được: ${st.loot.name}</div>
+              <div class="loot-desc">${st.loot.desc}</div>
+              <button type="button" class="btn-next" onclick="nextStage()">
+                ${state.step < preparedStages.length - 1 ? "Di chuyển sang chặng tiếp theo →" : "Xem tổng kết kho báu 🏆"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        ${renderBag()}
+      `;
+    }
+
+    function showHint() {
+      const hb = document.getElementById("hintBox");
+      if (hb) hb.style.display = "block";
+    }
+
+    function selectAnswer(idx) {
+      if (state.solved) return;
+      const st = preparedStages[state.step];
+      const btns = document.querySelectorAll(".opt");
+      const retryNote = document.getElementById("retryNote");
+
+      if (idx === st.answer) {
+        state.solved = true;
+        btns.forEach(b => (b.disabled = true));
+        btns[idx].classList.add("correct");
+        retryNote.classList.remove("show");
+        state.score += 100;
+        document.getElementById("scoreVal").textContent = state.score;
+        document.getElementById("chestStage").classList.add("show");
+      } else {
+        btns[idx].disabled = true;
+        btns[idx].classList.add("wrong");
+        retryNote.classList.add("show");
+      }
+    }
+
+    function openChest(ev) {
+      if (!state.solved || state.chestOpened) return;
+      state.chestOpened = true;
+
+      const st = preparedStages[state.step];
+      const btn = document.getElementById("openChestBtn");
+      btn.style.display = "none";
+
+      state.score += 50;
+      document.getElementById("scoreVal").textContent = state.score;
+
+      if (!state.collected.some(c => c.index === state.step)) {
+        state.collected.push({
+          index: state.step,
+          icon: st.loot.icon,
+          name: st.loot.name,
+          chestLabel: st.chestLabel
+        });
+      }
+
+      const rect = ev.currentTarget.getBoundingClientRect();
+      spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, [st.loot.icon, "✨", "🪙", "💎"]);
+
+      document.getElementById("lootReveal").classList.add("open");
+    }
+
+    function nextStage() {
+      if (state.step < preparedStages.length - 1) {
+        state.step += 1;
+        renderPlay();
+      } else {
+        renderFinish();
+      }
+    }
+
+    function renderFinish() {
+      document.getElementById("gameRoot").innerHTML = `
+        <div class="finish-box">
+          <div style="font-size:52px; margin-bottom:8px;">🏆</div>
+          <h2 style="margin:0 0 8px; color:#fde047; font-size:25px;">Hoàn Thành Hành Trình Kho Báu!</h2>
+          <p style="color:#cbd5e1; margin:0 auto 14px; max-width:560px; font-size:14px; line-height:1.55;">
+            Bạn đã đi hết tấm bản đồ kho báu, mở <strong>${state.collected.length}/${preparedStages.length}</strong> rương và đạt <strong>${state.score}</strong> điểm!
+          </p>
+
+          <div class="collected-grid">
+            ${state.collected.map(item => `
+              <div class="col-card">
+                <span class="ic">${item.icon}</span>
+                <strong>${item.name}</strong>
+                <span>${item.chestLabel}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <button type="button" class="btn-primary" onclick="startJourney()">
+            🔄 Chơi lại hành trình (Đáp án xáo trộn mới)
+          </button>
+        </div>
+      `;
+    }
+
+    renderWelcome();
+  </script>
+</body>
+</html>
